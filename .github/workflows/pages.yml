@@ -53,7 +53,7 @@ jobs:
 
       # 6. Set up GitHub Pages
       - name: "📄 Configure GitHub Pages"
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
 
       # 6. Upload the built artifact to Pages
       # Named per attempt: deploy-pages looks across all attempts of a run and
