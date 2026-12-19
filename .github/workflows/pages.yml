@@ -60,7 +60,7 @@ jobs:
       # needs exactly one artifact with its name, so a re-run after a failed
       # deploy would otherwise find two.
       - name: "📤 Upload GitHub Pages artifact"
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v4
         with:
           name: github-pages-${{ github.run_attempt }}
           path: ./composeApp/build/dist/wasmJs/productionExecutable
