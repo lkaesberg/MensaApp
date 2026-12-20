@@ -57,10 +57,12 @@ async function anyMensaOpen(): Promise<boolean> {
   }
   if (!data || data.length === 0) return true; // first run, hours not synced yet
   // Restrict to the four mensa slugs — cafés don't appear in /api/frequenz.
+  // Cafés have no slug: they used to slip through here, so an open café kept
+  // the sync writing zeros all day, Sundays included.
   const mensaSlugs = new Set(['zentral', 'turm', 'cgin', 'hawk']);
   return data.some((r: any) => {
     const slug = r.canteens?.slug;
-    if (slug && !mensaSlugs.has(slug)) return false;
+    if (!slug || !mensaSlugs.has(slug)) return false;
     return r.open_time && r.close_time && hhmm >= r.open_time && hhmm <= r.close_time;
   });
 }
@@ -82,6 +84,16 @@ Deno.serve(async () => {
   } catch (e) {
     log('parse error', e);
     return new Response('upstream parse failed', { status: 502 });
+  }
+
+  // A mensa is open but the upstream lists nothing. Since 2026-11-27 ~13:00
+  // /api/frequenz answers [] all the time; say so in the logs and the answer
+  // instead of a plain "inserted 0".
+  if (!Array.isArray(entries) || entries.length === 0) {
+    log('upstream returned no entries while a mensa is open');
+    return new Response(JSON.stringify({ ok: false, inserted: 0, upstream: 'empty' }), {
+      headers: { 'Content-Type': 'application/json' },
+    });
   }
 
   // Resolve canteen ids by external_id, batched.
