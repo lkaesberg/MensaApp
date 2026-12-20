@@ -312,6 +312,12 @@ data class CommunityStrings(
     val leaderboardNoPhotos: String,
     val leaderboardFailed: String,
     val leaderboardHow: String,
+    val leaderboardRewardsHow: String,
+    val levelName: (com.lkaesberg.mensaapp.data.PhotoLevel) -> String,
+    val levelToNext: (photosLeft: Int, next: String) -> String,
+    val levelTop: String,
+    val crownYou: String,
+    val crownLabel: String,
     val settingsPhotoSection: String,
     val settingsPhotoStats: String,
     val settingsPhotoStatsHint: String,
@@ -506,6 +512,19 @@ val StringsDe = Strings(
         leaderboardNoPhotos = "Mach ein Foto von deinem Essen, dann bist du hier dabei.",
         leaderboardFailed = "Die Rangliste konnte nicht geladen werden. Prüfe deine Verbindung.",
         leaderboardHow = "Gezählt wird, wie viele Leute deine Fotos in der App gesehen haben, jede Person einmal pro Foto. Namen sind zufällig, niemand sieht, wer du bist.",
+        leaderboardRewardsHow = "Der Ring zeigt, wie viele Fotos jemand insgesamt gemacht hat: Bronze ab 15, Silber ab 50, Gold ab 150. Die Krone bekommt, wessen Fotos in den letzten 7 Tagen am meisten gesehen wurden (ab 10 Leuten).",
+        levelName = { level ->
+            when (level) {
+                com.lkaesberg.mensaapp.data.PhotoLevel.None -> "Ohne Ring"
+                com.lkaesberg.mensaapp.data.PhotoLevel.Bronze -> "Bronze"
+                com.lkaesberg.mensaapp.data.PhotoLevel.Silver -> "Silber"
+                com.lkaesberg.mensaapp.data.PhotoLevel.Gold -> "Gold"
+            }
+        },
+        levelToNext = { left, next -> if (left == 1) "Noch 1 Foto bis $next" else "Noch $left Fotos bis $next" },
+        levelTop = "Gold: die höchste Stufe",
+        crownYou = "Deine Fotos wurden diese Woche am meisten gesehen. Die Krone gehört dir.",
+        crownLabel = "Krone der Woche",
         settingsPhotoSection = "FOTOS",
         settingsPhotoStats = "Rangliste & Wochenbericht",
         settingsPhotoStatsHint = "Dein Fotografen-Name steht in der Rangliste, und sonntags erfährst du, wie viele deine Fotos gesehen haben.",
@@ -790,6 +809,19 @@ val StringsEn = Strings(
         leaderboardNoPhotos = "Take a photo of your food and you're in.",
         leaderboardFailed = "The leaderboard couldn't be loaded. Check your connection.",
         leaderboardHow = "It counts how many people saw your photos in the app, each person once per photo. Names are random; nobody can tell who you are.",
+        leaderboardRewardsHow = "The ring shows how many photos someone has taken in total: bronze from 15, silver from 50, gold from 150. The crown goes to whoever's photos were seen most in the last 7 days (from 10 people).",
+        levelName = { level ->
+            when (level) {
+                com.lkaesberg.mensaapp.data.PhotoLevel.None -> "No ring"
+                com.lkaesberg.mensaapp.data.PhotoLevel.Bronze -> "Bronze"
+                com.lkaesberg.mensaapp.data.PhotoLevel.Silver -> "Silver"
+                com.lkaesberg.mensaapp.data.PhotoLevel.Gold -> "Gold"
+            }
+        },
+        levelToNext = { left, next -> if (left == 1) "1 more photo to $next" else "$left more photos to $next" },
+        levelTop = "Gold: the highest level",
+        crownYou = "Your photos were seen most this week. The crown is yours.",
+        crownLabel = "Crown of the week",
         settingsPhotoSection = "PHOTOS",
         settingsPhotoStats = "Leaderboard & weekly report",
         settingsPhotoStatsHint = "Your photographer name shows on the leaderboard, and on Sundays you hear how many people saw your photos.",

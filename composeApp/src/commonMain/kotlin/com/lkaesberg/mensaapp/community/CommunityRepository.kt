@@ -229,6 +229,10 @@ data class PhotoInfo(
     val photographer: Int,
     val mine: Boolean = false,
     val views: Int? = null,
+    /** All approved photos of this photographer (their level); null when they're hidden. */
+    @SerialName("total_photos") val totalPhotos: Int? = null,
+    /** Their photos were seen most in the last 7 days. */
+    val crown: Boolean = false,
 )
 
 @Serializable
@@ -238,6 +242,9 @@ data class LeaderboardRow(
     val photos: Int,
     val views: Int,
     val mine: Boolean = false,
+    /** All approved photos (their level); [photos] is this week's in the week view. */
+    @SerialName("total_photos") val totalPhotos: Int? = null,
+    val crown: Boolean = false,
 )
 
 @Serializable
@@ -248,6 +255,7 @@ data class PhotoStats(
     @SerialName("photos_week") val photosWeek: Int = 0,
     @SerialName("views_week") val viewsWeek: Int = 0,
     val hidden: Boolean = false,
+    val crown: Boolean = false,
 )
 
 @Serializable

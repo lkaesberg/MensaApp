@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lkaesberg.mensaapp.MealsAppState
 import com.lkaesberg.mensaapp.community.LeaderboardRow
+import com.lkaesberg.mensaapp.data.PhotoLevel
 import com.lkaesberg.mensaapp.data.PhotographerNames
 import com.lkaesberg.mensaapp.ui.components.PhotographerAvatar
 import com.lkaesberg.mensaapp.i18n.LocalAppLocale
@@ -93,7 +94,12 @@ fun LeaderboardScreen(state: MealsAppState, onBack: () -> Unit) {
                         Text(s.community.leaderboardNoPhotos, color = palette.ink, fontSize = 14.sp, lineHeight = 19.sp)
                     } else {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            PhotographerAvatar(seed = mine.photographer, size = 44.dp)
+                            PhotographerAvatar(
+                                seed = mine.photographer,
+                                size = 44.dp,
+                                level = if (mine.hidden) PhotoLevel.None else PhotoLevel.of(mine.photos),
+                                crown = mine.crown,
+                            )
                             Spacer(Modifier.width(12.dp))
                             Text(
                                 s.community.leaderboardYourName(PhotographerNames.name(mine.photographer, locale)),
@@ -112,6 +118,19 @@ fun LeaderboardScreen(state: MealsAppState, onBack: () -> Unit) {
                         if (mine.hidden) {
                             Spacer(Modifier.height(10.dp))
                             Text(s.community.leaderboardHidden, color = palette.sub, fontSize = 12.sp, lineHeight = 16.sp)
+                        } else {
+                            Spacer(Modifier.height(12.dp))
+                            LevelProgress(mine.photos)
+                            if (mine.crown) {
+                                Spacer(Modifier.height(8.dp))
+                                Text(
+                                    "👑  " + s.community.crownYou,
+                                    color = palette.forestDark,
+                                    fontSize = 12.sp,
+                                    lineHeight = 16.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                )
+                            }
                         }
                     }
                 }
@@ -166,13 +185,61 @@ fun LeaderboardScreen(state: MealsAppState, onBack: () -> Unit) {
             }
             item(key = "how") {
                 Text(
-                    s.community.leaderboardHow,
+                    s.community.leaderboardHow + "\n\n" + s.community.leaderboardRewardsHow,
                     color = palette.sub,
                     fontSize = 11.sp,
                     lineHeight = 15.sp,
                     modifier = Modifier.padding(top = 12.dp),
                 )
             }
+        }
+    }
+}
+
+/**
+ * The way to the next ring: a bar in the next level's colour and how many
+ * photos are left. At gold, just says so.
+ */
+@Composable
+private fun LevelProgress(photos: Int) {
+    val palette = MensaTheme.palette
+    val s = LocalStrings.current
+    val level = PhotoLevel.of(photos)
+    val next = level.next
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            s.community.levelName(level),
+            color = palette.ink,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Bold,
+        )
+        Spacer(Modifier.width(8.dp))
+        Text(
+            if (next == null) s.community.levelTop
+            else s.community.levelToNext(next.from - photos, s.community.levelName(next)),
+            color = palette.sub,
+            fontSize = 12.sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+    if (next != null) {
+        Spacer(Modifier.height(6.dp))
+        val done = ((photos - level.from).toFloat() / (next.from - level.from)).coerceIn(0f, 1f)
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(6.dp)
+                .clip(RoundedCornerShape(3.dp))
+                .background(palette.hair),
+        ) {
+            Box(
+                Modifier
+                    .fillMaxWidth(done)
+                    .height(6.dp)
+                    .clip(RoundedCornerShape(3.dp))
+                    .background(palette.forest),
+            )
         }
     }
 }
@@ -210,7 +277,12 @@ private fun LeaderRow(row: LeaderboardRow) {
             modifier = Modifier.width(28.dp),
         )
         Spacer(Modifier.width(12.dp))
-        PhotographerAvatar(seed = row.photographer, size = 36.dp)
+        PhotographerAvatar(
+            seed = row.photographer,
+            size = 36.dp,
+            level = PhotoLevel.of(row.totalPhotos),
+            crown = row.crown,
+        )
         Spacer(Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(

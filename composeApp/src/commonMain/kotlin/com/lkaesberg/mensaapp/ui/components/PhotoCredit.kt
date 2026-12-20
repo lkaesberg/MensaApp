@@ -26,6 +26,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lkaesberg.mensaapp.community.PhotoInfo
+import com.lkaesberg.mensaapp.data.PhotoLevel
 import com.lkaesberg.mensaapp.data.PhotographerNames
 import com.lkaesberg.mensaapp.i18n.LocalAppLocale
 import com.lkaesberg.mensaapp.i18n.LocalStrings
@@ -59,7 +60,12 @@ fun PhotoCredit(
         // A guest photo with a known photographer shows their avatar, the
         // rest a small camera or sparkle.
         if (shown.byGuests && info != null) {
-            PhotographerAvatar(seed = info.photographer, size = 20.dp)
+            PhotographerAvatar(
+                seed = info.photographer,
+                size = 20.dp,
+                level = PhotoLevel.of(info.totalPhotos),
+                crown = info.crown,
+            )
         } else {
             Icon(
                 imageVector = if (shown.byGuests) Icons.Filled.PhotoCamera else Icons.Filled.AutoAwesome,

@@ -26,7 +26,7 @@ fun main() {
     ComposeViewport(container) {
         // The canvas has no emoji font of its own: without this the
         // photographers' avatars (and the archive's 🔍) are empty boxes. A
-        // cut-down Noto Color Emoji (OFL, 80 KB) with just those emoji is
+        // cut-down Noto Color Emoji (OFL, ~85 KB) with just those emoji and the crown is
         // loaded as a fallback; text drawn before it arrives updates after.
         val fontFamilyResolver = LocalFontFamilyResolver.current
         val emojiFont = preloadFont(Res.font.noto_color_emoji_avatars).value
