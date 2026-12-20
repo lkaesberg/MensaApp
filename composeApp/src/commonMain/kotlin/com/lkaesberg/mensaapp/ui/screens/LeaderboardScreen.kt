@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.sp
 import com.lkaesberg.mensaapp.MealsAppState
 import com.lkaesberg.mensaapp.community.LeaderboardRow
 import com.lkaesberg.mensaapp.data.PhotographerNames
+import com.lkaesberg.mensaapp.ui.components.PhotographerAvatar
 import com.lkaesberg.mensaapp.i18n.LocalAppLocale
 import com.lkaesberg.mensaapp.i18n.LocalStrings
 import com.lkaesberg.mensaapp.ui.MensaTheme
@@ -91,12 +92,17 @@ fun LeaderboardScreen(state: MealsAppState, onBack: () -> Unit) {
                     if (mine == null || mine.photos == 0) {
                         Text(s.community.leaderboardNoPhotos, color = palette.ink, fontSize = 14.sp, lineHeight = 19.sp)
                     } else {
-                        Text(
-                            s.community.leaderboardYourName(PhotographerNames.name(mine.photographer, locale)),
-                            color = palette.ink,
-                            fontSize = 17.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            PhotographerAvatar(seed = mine.photographer, size = 44.dp)
+                            Spacer(Modifier.width(12.dp))
+                            Text(
+                                s.community.leaderboardYourName(PhotographerNames.name(mine.photographer, locale)),
+                                color = palette.ink,
+                                fontSize = 17.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
                         Spacer(Modifier.height(12.dp))
                         Row(modifier = Modifier.fillMaxWidth()) {
                             Stat(mine.photos, s.community.leaderboardPhotos, Modifier.weight(1f))
@@ -203,7 +209,9 @@ private fun LeaderRow(row: LeaderboardRow) {
             textAlign = TextAlign.End,
             modifier = Modifier.width(28.dp),
         )
-        Spacer(Modifier.width(14.dp))
+        Spacer(Modifier.width(12.dp))
+        PhotographerAvatar(seed = row.photographer, size = 36.dp)
+        Spacer(Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = if (row.mine) s.community.photoMine(name) else name,

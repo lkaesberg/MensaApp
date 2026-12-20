@@ -37,6 +37,21 @@ object PhotographerNames {
         "Espresso", "Burger", "Strudel", "Stew", "Tofu", "Salmon", "Sparrow", "Otter",
     )
 
+    /**
+     * The picture for each noun, in the same order: the avatar next to the
+     * name. Asparagus and tofu have no emoji of their own, so they get a
+     * sprout and chopsticks.
+     */
+    private val nounEmoji = listOf(
+        "🥟", "🥞", "🐹", "🦔", "🦡", "🦊", "🦉", "🦫",
+        "🦝", "🐧", "🥄", "😋", "🧑‍🍳", "🎃", "🌱", "🥦",
+        "🍪", "🍮", "🍩", "🍞", "🧁", "🍎", "🌶️", "🍫",
+        "☕", "🍔", "🥧", "🍲", "🥢", "🐟", "🐦", "🦦",
+    )
+
+    /** How many avatar background colours there are (see [avatarColor]). */
+    const val AVATAR_COLORS = 8
+
     /** How many different names there are. */
     val count: Int get() = adjectivesDe.size * nounsDe.size
 
@@ -44,14 +59,32 @@ object PhotographerNames {
     fun name(seed: Int, locale: Locale): String {
         val n = seed.toLong() and 0xFFFFFFFFL
         val adjective = (n % adjectivesDe.size).toInt()
-        val noun = ((n / adjectivesDe.size) % nounsDe.size).toInt()
+        val noun = nounIndex(seed)
         return when (locale) {
             Locale.De -> "${adjectivesDe[adjective]} ${nounsDe[noun]}"
             Locale.En -> "${adjectivesEn[adjective]} ${nounsEn[noun]}"
         }
     }
 
+    /** The emoji that goes with the photographer's noun ("Kecker Uhu" → 🦉). */
+    fun emoji(seed: Int): String = nounEmoji[nounIndex(seed)]
+
+    /**
+     * Which of the [AVATAR_COLORS] backgrounds the photographer gets. Taken
+     * from bits the name doesn't use, so two owls usually differ in colour.
+     */
+    fun avatarColor(seed: Int): Int {
+        val n = seed.toLong() and 0xFFFFFFFFL
+        return ((n / (adjectivesDe.size * nounsDe.size)) % AVATAR_COLORS).toInt()
+    }
+
+    private fun nounIndex(seed: Int): Int {
+        val n = seed.toLong() and 0xFFFFFFFFL
+        return ((n / adjectivesDe.size) % nounsDe.size).toInt()
+    }
+
     internal fun listsLineUp(): Boolean =
         adjectivesDe.size == adjectivesEn.size && nounsDe.size == nounsEn.size &&
+            nounEmoji.size == nounsDe.size && nounEmoji.toSet().size == nounEmoji.size &&
             adjectivesDe.toSet().size == adjectivesDe.size && nounsDe.toSet().size == nounsDe.size
 }

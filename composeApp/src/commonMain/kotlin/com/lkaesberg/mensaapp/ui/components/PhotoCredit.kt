@@ -56,12 +56,18 @@ fun PhotoCredit(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(5.dp),
     ) {
-        Icon(
-            imageVector = if (shown.byGuests) Icons.Filled.PhotoCamera else Icons.Filled.AutoAwesome,
-            contentDescription = null,
-            tint = palette.sub,
-            modifier = Modifier.size(13.dp),
-        )
+        // A guest photo with a known photographer shows their avatar, the
+        // rest a small camera or sparkle.
+        if (shown.byGuests && info != null) {
+            PhotographerAvatar(seed = info.photographer, size = 20.dp)
+        } else {
+            Icon(
+                imageVector = if (shown.byGuests) Icons.Filled.PhotoCamera else Icons.Filled.AutoAwesome,
+                contentDescription = null,
+                tint = palette.sub,
+                modifier = Modifier.size(13.dp),
+            )
+        }
         val name = info?.let { PhotographerNames.name(it.photographer, locale) }
         Text(
             text = when {

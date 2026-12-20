@@ -30,4 +30,18 @@ class PhotographerNamesTest {
             assertTrue(PhotographerNames.name(seed, Locale.En).contains(' '))
         }
     }
+
+    @Test
+    fun avatarMatchesTheNameAndStaysInRange() {
+        // Seed 0 is "Hungriger Knödel": a dumpling.
+        assertEquals("🥟", PhotographerNames.emoji(0))
+        // 32 adjectives later the noun moves on: "Hungriger Pfannkuchen".
+        assertEquals("🥞", PhotographerNames.emoji(32))
+        for (seed in listOf(0, 1, 1023, 1024, 5000, Int.MAX_VALUE, -1, Int.MIN_VALUE)) {
+            assertTrue(PhotographerNames.avatarColor(seed) in 0 until PhotographerNames.AVATAR_COLORS)
+        }
+        // The colour comes from other bits than the name: the same owl in another colour.
+        assertEquals(PhotographerNames.emoji(6 * 32), PhotographerNames.emoji(6 * 32 + 1024))
+        assertTrue(PhotographerNames.avatarColor(6 * 32) != PhotographerNames.avatarColor(6 * 32 + 1024))
+    }
 }
