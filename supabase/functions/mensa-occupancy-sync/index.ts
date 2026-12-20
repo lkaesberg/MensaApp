@@ -55,7 +55,18 @@ async function anyMensaOpen(): Promise<boolean> {
     log('hours probe error', error);
     return true; // fail-open
   }
-  if (!data || data.length === 0) return true; // first run, hours not synced yet
+  if (!data || data.length === 0) {
+    // Nothing open today (Sundays, holidays) looks the same as hours never
+    // synced. Only the second may run blind.
+    const { count, error: countErr } = await supabase
+      .from('canteen_hours')
+      .select('canteen_id', { count: 'exact', head: true });
+    if (countErr) {
+      log('hours count error', countErr);
+      return true; // fail-open
+    }
+    return (count ?? 0) === 0;
+  }
   // Restrict to the four mensa slugs — cafés don't appear in /api/frequenz.
   // Cafés have no slug: they used to slip through here, so an open café kept
   // the sync writing zeros all day, Sundays included.
