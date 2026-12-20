@@ -44,7 +44,9 @@ PAPER, INK, SUB, HAIR = "#FAFAF3", "#161E18", "#5A6760", "#E2E6DC"
 SHOTS = {
     "de": [
         dict(file="feed", eyebrow="Alle Mensen in Göttingen", head=("Was gibt’s heute", "in der Mensa?"), bg="forest"),
+        dict(file="occupancy", eyebrow="Auslastung je Wochentag", head=("Wann ist es voll?", "Du weißt es vorher."), bg="paper"),
         dict(file="photo", eyebrow="Fotos von Gästen", head=("So sieht’s", "wirklich aus."), bg="paper"),
+        dict(file="leaderboard", eyebrow="Foto-Rangliste", head=("Zeig dein Essen.", "Wie viele sehen’s?"), bg="forest"),
         dict(file="detail", eyebrow="Preise, Sterne, Allergene", head=("Alles Wichtige", "auf einen Blick."), bg="paper"),
         dict(file="vegan", eyebrow="Vegan · Vegetarisch · Fisch", head=("Ein Tipp, und du", "siehst, was du isst."), bg="paper"),
         dict(file="dark", eyebrow="Mittag · Nachmittag · Dunkel", head=("Mittags, nachmittags,", "auch im Dunkeln."), bg="deep"),
@@ -52,7 +54,9 @@ SHOTS = {
     ],
     "en": [
         dict(file="feed", eyebrow="Every Mensa in Göttingen", head=("What’s for lunch", "at the Mensa?"), bg="forest"),
+        dict(file="occupancy", eyebrow="How busy, by weekday", head=("When is it packed?", "Know before you go."), bg="paper"),
         dict(file="photo", eyebrow="Photos from guests", head=("See what’s", "really served."), bg="paper"),
+        dict(file="leaderboard", eyebrow="Photo leaderboard", head=("Share your plate.", "See how many saw it."), bg="forest"),
         dict(file="detail", eyebrow="Prices, stars, allergens", head=("Everything you need", "at a glance."), bg="paper"),
         dict(file="vegan", eyebrow="Vegan · Vegetarian · Fish", head=("One tap and you", "see only what you eat."), bg="paper"),
         dict(file="dark", eyebrow="Lunch · Afternoon · Dark", head=("Lunch, afternoon,", "and after dark."), bg="deep"),

@@ -887,7 +887,7 @@ private fun SelectedDateHeader(
     val diff = (date.toEpochDays() - today.toEpochDays()).toInt()
     val weekday = s.weekdaysLong.getOrElse((date.dayOfWeek.isoDayNumber - 1).coerceIn(0, 6)) { "" }
     val month = s.monthsShort.getOrElse((date.monthNumber - 1).coerceIn(0, 11)) { "" }
-    val dayLine = "$weekday, ${date.dayOfMonth}. $month ${date.year}"
+    val dayLine = "$weekday, ${s.dayOfMonth(date.dayOfMonth)} $month ${date.year}"
     val prefix = when (diff) {
         0 -> s.today
         1 -> s.tomorrow

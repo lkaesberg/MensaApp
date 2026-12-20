@@ -160,6 +160,7 @@ data class Strings(
     val weekdaysShort: List<String>,   // Mo, Di, Mi, …, So (ISO-aligned, idx 0 = Mon)
     val weekdaysLong: List<String>,    // Montag .. Sonntag
     val monthsShort: List<String>,     // Jan, Feb, …, Dez
+    val dayOfMonth: (Int) -> String,   // "28." in German, "28" in English
 
     // Relative-time helpers
     val daysAgo: (Int) -> String,
@@ -344,8 +345,8 @@ val StringsDe = Strings(
     openLabel = "Offen",
     closedLabel = "Geschlossen",
     openUntil = { close -> "Geöffnet · bis $close" },
-    mealsCount = { n -> "$n Gerichte" },
-    dishesCount = { n -> "$n Gerichte" },
+    mealsCount = { n -> if (n == 1) "$n Gericht" else "$n Gerichte" },
+    dishesCount = { n -> if (n == 1) "$n Gericht" else "$n Gerichte" },
     days = "Tage",
     day = "Tag",
     todayOnPlan = "Heute auf dem Plan",
@@ -447,6 +448,7 @@ val StringsDe = Strings(
     weekdaysShort = listOf("Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"),
     weekdaysLong = listOf("Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"),
     monthsShort = listOf("Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"),
+    dayOfMonth = { "$it." },
     daysAgo = { d -> "vor $d Tagen" },
     weeksAgo = { w -> if (w == 1) "vor 1 Woche" else "vor $w Wochen" },
     monthsAgo = { m -> if (m == 1) "vor 1 Monat" else "vor $m Monaten" },
@@ -731,6 +733,7 @@ val StringsEn = Strings(
     weekdaysShort = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"),
     weekdaysLong = listOf("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"),
     monthsShort = listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"),
+    dayOfMonth = { "$it" },
     daysAgo = { d -> "$d days ago" },
     weeksAgo = { w -> if (w == 1) "1 week ago" else "$w weeks ago" },
     monthsAgo = { m -> if (m == 1) "1 month ago" else "$m months ago" },

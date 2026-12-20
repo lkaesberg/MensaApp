@@ -12,7 +12,7 @@ store/
       short_description.txt      ≤ 80
       full_description.txt       ≤ 4000
       feature-graphic.png        1024 × 500
-      phone/01.png … 06.png      1080 × 1920 screenshots
+      phone/01.png … 08.png      1080 × 1920 screenshots (Play takes at most 8)
   appstore/                      App Store
     de-DE/ en-US/
       name.txt                   ≤ 30 characters
@@ -22,8 +22,8 @@ store/
       keywords.txt               ≤ 100, comma-separated, no words from name or subtitle
       release_notes.txt          "What's New" of the current version
       support_url.txt, marketing_url.txt, privacy_url.txt
-      iphone/01.png … 06.png     1320 × 2868, the 6.9" iPhone size
-      ipad/01.png … 06.png       2064 × 2752, the 13" iPad size
+      iphone/01.png … 08.png     1320 × 2868, the 6.9" iPhone size
+      ipad/01.png … 08.png       2064 × 2752, the 13" iPad size
   screens/de, screens/en         raw Android emulator screenshots for play/
   screens-ios/<lang>/iphone|ipad raw iOS Simulator screenshots for appstore/
   render.py                      turns the screenshots into play/ and appstore/
@@ -51,14 +51,21 @@ policy URL).
    adb exec-out screencap -p > store/screens/de/feed.png
    ```
 
-   Names: `feed`, `photo`, `detail`, `vegan`, `dark`, `favorites`
-   (see `SHOTS` in `render.py`, which also holds the headlines).
-   Take the feed while the Mensa is open, so the status line says "Open".
+   Names: `feed`, `occupancy`, `photo`, `leaderboard`, `detail`, `vegan`,
+   `dark`, `favorites` (see `SHOTS` in `render.py`, which also holds the
+   headlines and the order). `occupancy` is the canteen picker with the active
+   Mensa's weekly chart; `leaderboard` the photo leaderboard on "All time".
+   Take them while the Mensa is open, so the status line says "Open".
+   In the holidays, build the app for the shots from a scratch worktree whose
+   clock is fixed to a weekday lunchtime: add an `object ShotClock` with a
+   `val System: kotlin.time.Clock` that starts at, say, Monday 12:15 and runs
+   on, and change every `import kotlin.time.Clock` to
+   `import com.lkaesberg.mensaapp.ShotClock as Clock`. Never commit that.
    Leave the status bar in: `render.py` moves the clock and icons in from the
    edges so the phone frame's rounded corners don't cut them off.
 
 2. iOS: build the app for the simulator, run it on an iPhone 17 Pro Max and an
-   iPad Pro 13-inch, set the status bar and take the same six screenshots:
+   iPad Pro 13-inch, set the status bar and take the same eight screenshots:
 
    ```bash
    xcrun simctl status_bar <device> override --time 9:41 --dataNetwork wifi --wifiBars 3 --cellularMode active --cellularBars 4 --operatorName "" --batteryState charged --batteryLevel 100

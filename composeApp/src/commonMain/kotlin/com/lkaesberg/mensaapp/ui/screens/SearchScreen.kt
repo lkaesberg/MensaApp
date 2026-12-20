@@ -253,7 +253,7 @@ private fun DaySeparator(date: LocalDate, today: LocalDate) {
         1 -> s.tomorrow.uppercase()
         else -> weekdays.getOrElse((date.dayOfWeek.isoDayNumber - 1).coerceIn(0, 6)) { "" }
     }
-    val sub = "${date.dayOfMonth}. ${months[(date.monthNumber - 1).coerceIn(0, 11)]}"
+    val sub = "${s.dayOfMonth(date.dayOfMonth)} ${months[(date.monthNumber - 1).coerceIn(0, 11)]}"
     Row(
         modifier = Modifier
             .fillMaxWidth()

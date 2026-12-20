@@ -125,9 +125,11 @@ fun FavoritesScreen(
             SideFavoriteRow(name, shown, next)
         }
     }
-    val upcoming = favorites.count {
+    // Favourites on the menu in the next three days: the banner's count and its names.
+    val soon = favorites.filter {
         it.next != null && (it.next.second.toEpochDays() - today.toEpochDays()).toInt() in 0..3
     }
+    val upcoming = soon.size
 
     val s = LocalStrings.current
     Column(modifier = Modifier.fillMaxSize().background(palette.paper)) {
@@ -156,7 +158,7 @@ fun FavoritesScreen(
             ) {
                 Text(s.nextThreeDays, color = palette.onAccent.copy(alpha = 0.85f), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
                 Text(s.favsArrivingSoon(upcoming), color = palette.onAccent, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.3).sp)
-                val sample = favorites.filter { it.next != null }.take(3).joinToString(" · ") { it.shown }
+                val sample = soon.take(3).joinToString(" · ") { it.shown }
                 Text(sample, color = palette.onAccent.copy(alpha = 0.9f), fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
@@ -182,7 +184,7 @@ fun FavoritesScreen(
                         val day = when (diff) {
                             0 -> s.today
                             1 -> s.tomorrow
-                            else -> "${s.weekdaysShort[(date.dayOfWeek.isoDayNumber-1).coerceIn(0,6)]} ${date.dayOfMonth}."
+                            else -> "${s.weekdaysShort[(date.dayOfWeek.isoDayNumber-1).coerceIn(0,6)]} ${s.dayOfMonth(date.dayOfMonth)}"
                         }
                         "$day · ${canteen.name}"
                     } ?: s.notScheduled
@@ -238,7 +240,7 @@ fun FavoritesScreen(
                             val day = when (diff) {
                                 0 -> s.today
                                 1 -> s.tomorrow
-                                else -> "${s.weekdaysShort[(date.dayOfWeek.isoDayNumber - 1).coerceIn(0, 6)]} ${date.dayOfMonth}."
+                                else -> "${s.weekdaysShort[(date.dayOfWeek.isoDayNumber - 1).coerceIn(0, 6)]} ${s.dayOfMonth(date.dayOfMonth)}"
                             }
                             "$day · ${canteen.name}"
                         } ?: s.notScheduled
