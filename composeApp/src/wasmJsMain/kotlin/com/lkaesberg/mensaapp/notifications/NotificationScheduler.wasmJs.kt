@@ -10,6 +10,7 @@ actual class NotificationScheduler actual constructor() {
         println("[wasm] NotificationScheduler.setEnabled($enabled, lead=$leadDays, hour=$hourOfDay) — no-op")
     }
     actual fun runCheckNow() { /* no-op */ }
+    actual fun setWeeklyPhotoReport(enabled: Boolean) { /* no-op */ }
     actual fun cancelAll() { /* no-op */ }
     actual fun sendTestNotification(): Boolean {
         println("[wasm] NotificationScheduler.sendTestNotification() — no-op")

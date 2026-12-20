@@ -10,6 +10,7 @@ actual class NotificationScheduler actual constructor() {
         println("[ios] NotificationScheduler.setEnabled($enabled, lead=$leadDays, hour=$hourOfDay) — no-op")
     }
     actual fun runCheckNow() { /* no-op */ }
+    actual fun setWeeklyPhotoReport(enabled: Boolean) { /* no-op */ }
     actual fun cancelAll() { /* no-op */ }
     actual fun sendTestNotification(): Boolean {
         println("[ios] NotificationScheduler.sendTestNotification() — no-op")

@@ -1,6 +1,9 @@
 package com.lkaesberg.mensaapp
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.Restaurant
@@ -52,6 +55,34 @@ object WhatsNew {
     )
 
     val announcements: List<Announcement> = listOf(
+        Announcement(
+            id = 4, // the usual day per canteen instead of the three raw numbers; deleting your own photo; views and leaderboard
+            highlights = listOf(
+                Highlight(
+                    icon = Icons.Filled.BarChart,
+                    de = "Wann ist es voll?" to
+                        "Tippe oben auf den Namen deiner Mensa: Dort siehst du für jeden Wochentag, wann es meist am vollsten ist, und ob gerade mehr oder weniger los ist als sonst.",
+                    en = "When is it busy?" to
+                        "Tap your canteen's name at the top to see, for each weekday, when it's usually busiest and whether it's busier or quieter than usual right now.",
+                ),
+                Highlight(
+                    icon = Icons.Filled.Delete,
+                    de = "Eigene Fotos löschen" to
+                        "Unter deinen eigenen Fotos steht jetzt „Löschen“. Damit nimmst du ein Foto für alle wieder heraus.",
+                    en = "Delete your own photos" to
+                        "Your own photos now have “Delete” below them, which takes a photo down for everyone.",
+                    available = photoCaptureSupported,
+                ),
+                Highlight(
+                    icon = Icons.Filled.EmojiEvents,
+                    de = "Wer sieht deine Fotos?" to
+                        "Unter deinen Fotos steht jetzt, wie viele Leute sie gesehen haben, unter einem zufälligen Namen. Im Menü findest du die Foto-Rangliste.",
+                    en = "Who sees your photos?" to
+                        "Your photos now show how many people saw them, under a random name. The photo leaderboard is in the menu.",
+                    available = photoCaptureSupported,
+                ),
+            ),
+        ),
         Announcement(
             id = 3, // the tidied feed: lunch/afternoon switch, one-line sides, earlier days
             highlights = listOf(

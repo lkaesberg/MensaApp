@@ -298,6 +298,32 @@ fun SettingsScreen(
             }
             } // end notification section
 
+            // One switch for both: on the photo leaderboard, and the Sunday report.
+            val photoStatsOn by state.photoStatsOn.collectAsState()
+            val pushes = state.notificationScheduler.isSupported()
+            SectionHeader(s.community.settingsPhotoSection)
+            SettingRow(
+                s.community.settingsPhotoStats,
+                if (pushes) s.community.settingsPhotoStatsHint else s.community.settingsPhotoStatsHintNoPush,
+                checked = photoStatsOn,
+                last = true,
+                onChange = { on ->
+                    state.setPhotoStatsOn(on)
+                    if (on && pushes && !state.notificationScheduler.isPermitted()) {
+                        requestNotificationPermission { /* the report waits until it's allowed */ }
+                    }
+                },
+            )
+            if (photoStatsOn && pushes && !state.notificationScheduler.isPermitted()) {
+                Text(
+                    text = s.settingsNotificationsBlocked,
+                    color = palette.closed,
+                    fontSize = 11.sp,
+                    lineHeight = 15.sp,
+                    modifier = Modifier.background(palette.surface).fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
+                )
+            }
+
             SectionHeader(s.settingsLegalSection)
             DividerLine()
             Box(modifier = Modifier.fillMaxWidth().background(palette.surface).padding(horizontal = 14.dp, vertical = 6.dp)) {

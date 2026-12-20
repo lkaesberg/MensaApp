@@ -1,6 +1,12 @@
 package com.lkaesberg.mensaapp.notifications
 
 /**
+ * Settings key of "Rangliste & Wochenbericht": on the photographers'
+ * leaderboard and getting the weekly report on one's photos. On by default.
+ */
+const val PHOTO_STATS_KEY = "photo_stats_on"
+
+/**
  * Schedules + cancels favorite-on-the-plan reminders.
  * Android implementation uses WorkManager + NotificationManagerCompat.
  * iOS/wasmJs are no-op stubs (real iOS push needs APNs + a server, out of scope).
@@ -14,6 +20,12 @@ expect class NotificationScheduler() {
 
     /** Run an immediate one-shot favorite check (used after toggling settings). */
     fun runCheckNow()
+
+    /**
+     * Arm or disarm the weekly report: on Sunday evening, how many people saw
+     * one's photos that week. Only posted when there were any.
+     */
+    fun setWeeklyPhotoReport(enabled: Boolean)
 
     /** Cancel all scheduled work. */
     fun cancelAll()

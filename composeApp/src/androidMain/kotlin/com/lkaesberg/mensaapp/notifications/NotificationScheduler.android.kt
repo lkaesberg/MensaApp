@@ -87,6 +87,11 @@ actual class NotificationScheduler actual constructor() {
         FavoriteAlarms.enqueueCheck(ctx)
     }
 
+    actual fun setWeeklyPhotoReport(enabled: Boolean) {
+        val ctx = AndroidNotificationContext.contextOrNull() ?: return
+        if (enabled) WeeklyPhotoReport.arm(ctx) else WeeklyPhotoReport.disarm(ctx)
+    }
+
     actual fun cancelAll() {
         val ctx = AndroidNotificationContext.contextOrNull() ?: return
         FavoriteAlarms.disarm(ctx)
