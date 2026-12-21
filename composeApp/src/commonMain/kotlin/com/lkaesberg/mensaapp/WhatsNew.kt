@@ -4,7 +4,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.EmojiEvents
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material.icons.filled.Schedule
@@ -55,6 +57,34 @@ object WhatsNew {
     )
 
     val announcements: List<Announcement> = listOf(
+        Announcement(
+            id = 5, // photo likes, avatars with level rings and the crown, favourite reminders (now on iPhone too)
+            highlights = listOf(
+                Highlight(
+                    icon = Icons.Filled.Favorite,
+                    de = "Likes für Fotos" to
+                        "Tippe unter einem Foto auf das Herz. Das beliebteste Foto eines Gerichts steht vorne, und die Foto-Rangliste zählt jetzt auch Likes.",
+                    en = "Like photos" to
+                        "Tap the heart below a photo. A dish's most-liked photo comes first, and the photo leaderboard now counts likes too.",
+                ),
+                Highlight(
+                    icon = Icons.Filled.EmojiEvents,
+                    de = "Ringe und Krone" to
+                        "Dein Fotografen-Name hat jetzt ein Bild. Ab 15, 50 und 150 Fotos bekommt es einen Ring in Bronze, Silber und Gold, und wessen Fotos in der Woche am häufigsten gesehen wurden, trägt die Krone.",
+                    en = "Rings and a crown" to
+                        "Your photographer name now has a picture. At 15, 50 and 150 photos it gets a bronze, silver and gold ring, and whoever's photos were seen most that week wears the crown.",
+                    available = photoCaptureSupported,
+                ),
+                Highlight(
+                    icon = Icons.Filled.NotificationsActive,
+                    de = "Favoriten-Erinnerung" to
+                        "Schalte sie in den Einstellungen ein: Am Tag, an dem ein Lieblingsgericht auf dem Plan steht, meldet sich die App mit Mensa und Preis.",
+                    en = "Favorite reminder" to
+                        "Turn it on in Settings: on the day a favorite dish is on the menu, the app tells you where and for how much.",
+                    available = !getPlatform().isWeb,
+                ),
+            ),
+        ),
         Announcement(
             id = 4, // the usual day per canteen instead of the three raw numbers; deleting your own photo; views and leaderboard
             highlights = listOf(

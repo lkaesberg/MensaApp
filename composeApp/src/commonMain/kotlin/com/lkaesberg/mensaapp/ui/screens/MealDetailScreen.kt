@@ -378,6 +378,7 @@ fun MealDetailScreen(
                         onDelete = { deletePath = shownImage.path },
                         onReport = { reportPath = shownImage.path },
                         onOpenLeaderboard = onOpenLeaderboard,
+                        onToggleLike = { shownImage.path?.let(state::togglePhotoLike) },
                     )
                 }
                 // Only a made-up picture so far: ask those eating it for a real one.

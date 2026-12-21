@@ -497,18 +497,43 @@ class MealsAppState(
         }
     }
 
-    private val _leaderboard = MutableStateFlow<Map<Int?, List<LeaderboardRow>>>(emptyMap())
-    /** The photographers' leaderboard by period: the last 7 days, or all time (null). */
-    val leaderboard: StateFlow<Map<Int?, List<LeaderboardRow>>> = _leaderboard.asStateFlow()
+    private val likesInFlight = mutableSetOf<String>()
+
+    /**
+     * Likes someone else's photo, or takes the like back. Shows at once and is
+     * put back if the server says no. The dish's photo order follows on the
+     * next refresh, not while the gallery is open.
+     */
+    fun togglePhotoLike(path: String) {
+        val before = _photoInfo.value[path] ?: return
+        if (before.mine || path in _myPhotos.value || path in likesInFlight) return
+        val liked = !before.liked
+        likesInFlight += path
+        _photoInfo.value += path to before.copy(
+            liked = liked,
+            likes = (before.likes + if (liked) 1 else -1).coerceAtLeast(0),
+        )
+        background.launch {
+            val likes = community.setPhotoLike(path, liked)
+            likesInFlight -= path
+            val now = _photoInfo.value[path] ?: return@launch
+            _photoInfo.value += path to
+                if (likes == null) now.copy(liked = before.liked, likes = before.likes) else now.copy(likes = likes)
+        }
+    }
+
+    private val _leaderboard = MutableStateFlow<Map<LeaderboardKey, List<LeaderboardRow>>>(emptyMap())
+    /** The photographers' leaderboard by period (the last 7 days, or all time) and by what it ranks. */
+    val leaderboard: StateFlow<Map<LeaderboardKey, List<LeaderboardRow>>> = _leaderboard.asStateFlow()
     private val _myPhotoStats = MutableStateFlow<PhotoStats?>(null)
     val myPhotoStats: StateFlow<PhotoStats?> = _myPhotoStats.asStateFlow()
 
-    /** Loads the leaderboard for [days] (null: all time) and this install's numbers; false without an answer. */
-    suspend fun loadLeaderboard(days: Int?): Boolean {
-        val rows = community.leaderboard(days)
+    /** Loads one leaderboard and this install's numbers; false without an answer. */
+    suspend fun loadLeaderboard(key: LeaderboardKey): Boolean {
+        val rows = community.leaderboard(key.days, key.byLikes)
         community.myStats()?.let { _myPhotoStats.value = it }
         if (rows == null) return false
-        _leaderboard.value += days to rows
+        _leaderboard.value += key to rows
         return true
     }
 
@@ -971,3 +996,6 @@ class MealsAppState(
 
 private fun Settings.getStringOrNull(key: String): String? =
     if (hasKey(key)) getString(key, "") else null
+
+/** One leaderboard: the last [days] days (null: all time), ranked by views or by likes. */
+data class LeaderboardKey(val days: Int?, val byLikes: Boolean)

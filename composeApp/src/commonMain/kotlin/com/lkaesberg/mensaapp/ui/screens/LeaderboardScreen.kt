@@ -19,6 +19,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,12 +34,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.lkaesberg.mensaapp.LeaderboardKey
 import com.lkaesberg.mensaapp.MealsAppState
 import com.lkaesberg.mensaapp.community.LeaderboardRow
 import com.lkaesberg.mensaapp.data.PhotoLevel
@@ -55,8 +58,8 @@ private const val WEEK = 7
 
 /**
  * The photographers' leaderboard: one's own numbers on top (photos, how many
- * people saw them, this week), then the top 20 by people reached, this week
- * or all time, under their random names.
+ * people saw them, likes, this week), then the top 20 by people reached or by
+ * likes, this week or all time, under their random names.
  */
 @Composable
 fun LeaderboardScreen(state: MealsAppState, onBack: () -> Unit) {
@@ -64,12 +67,13 @@ fun LeaderboardScreen(state: MealsAppState, onBack: () -> Unit) {
     val s = LocalStrings.current
     val locale = LocalAppLocale.current
     var allTime by rememberSaveable { mutableStateOf(false) }
-    val days: Int? = if (allTime) null else WEEK
+    var byLikes by rememberSaveable { mutableStateOf(false) }
+    val key = LeaderboardKey(days = if (allTime) null else WEEK, byLikes = byLikes)
     val boards by state.leaderboard.collectAsState()
     val stats by state.myPhotoStats.collectAsState()
-    var failed by remember(days) { mutableStateOf(false) }
-    LaunchedEffect(days) { failed = !state.loadLeaderboard(days) }
-    val rows = boards[days]
+    var failed by remember(key) { mutableStateOf(false) }
+    LaunchedEffect(key) { failed = !state.loadLeaderboard(key) }
+    val rows = boards[key]
 
     Column(modifier = Modifier.fillMaxSize().background(palette.paper)) {
         MTopBar(title = s.community.leaderboardTitle, onBack = onBack)
@@ -110,9 +114,10 @@ fun LeaderboardScreen(state: MealsAppState, onBack: () -> Unit) {
                             )
                         }
                         Spacer(Modifier.height(12.dp))
-                        Row(modifier = Modifier.fillMaxWidth()) {
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Stat(mine.photos, s.community.leaderboardPhotos, Modifier.weight(1f))
                             Stat(mine.views, s.community.leaderboardReached, Modifier.weight(1f))
+                            Stat(mine.likes, s.community.leaderboardLikes, Modifier.weight(1f))
                             Stat(mine.viewsWeek, s.community.leaderboardThisWeek, Modifier.weight(1f))
                         }
                         if (mine.hidden) {
@@ -136,30 +141,30 @@ fun LeaderboardScreen(state: MealsAppState, onBack: () -> Unit) {
                 }
             }
             item(key = "period") {
+                // Which period, and what it ranks by: two small switches in one line.
                 Row(
-                    modifier = Modifier.padding(top = 8.dp, bottom = 4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    listOf(false to s.community.leaderboardWeek, true to s.community.leaderboardAllTime).forEach { (option, label) ->
-                        val active = allTime == option
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .clip(RoundedCornerShape(100.dp))
-                                .background(if (active) palette.forest else palette.paper)
-                                .border(1.dp, if (active) Color.Transparent else palette.hair, RoundedCornerShape(100.dp))
-                                .clickable { allTime = option }
-                                .padding(vertical = 8.dp),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Text(
-                                label,
-                                color = if (active) palette.onAccent else palette.ink,
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold,
-                            )
-                        }
-                    }
+                    Segmented(
+                        options = listOf(
+                            Segment(false, s.community.leaderboardWeek),
+                            Segment(true, s.community.leaderboardAllTime),
+                        ),
+                        selected = allTime,
+                        onSelect = { allTime = it },
+                        modifier = Modifier.weight(1f),
+                    )
+                    Segmented(
+                        options = listOf(
+                            Segment(false, s.community.leaderboardByViews),
+                            Segment(true, s.community.leaderboardByLikes),
+                        ),
+                        selected = byLikes,
+                        onSelect = { byLikes = it },
+                        modifier = Modifier.weight(1f),
+                    )
                 }
             }
             when {
@@ -293,7 +298,56 @@ private fun LeaderRow(row: LeaderboardRow) {
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            Text(s.community.leaderboardRow(row.photos, row.views), color = palette.sub, fontSize = 12.sp)
+            Text(s.community.leaderboardRow(row.photos, row.views, row.likes), color = palette.sub, fontSize = 12.sp)
+        }
+    }
+}
+
+private class Segment(val value: Boolean, val label: String)
+
+/**
+ * A small segmented switch, drawn like the lunch / afternoon one on the plan:
+ * a moss track with the chosen half raised. Both halves are equally wide.
+ */
+@Composable
+private fun Segmented(
+    options: List<Segment>,
+    selected: Boolean,
+    onSelect: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val palette = MensaTheme.palette
+    Row(
+        modifier = modifier
+            .clip(RoundedCornerShape(11.dp))
+            .background(palette.moss)
+            .padding(3.dp)
+            .selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(3.dp),
+    ) {
+        options.forEach { option ->
+            val active = option.value == selected
+            val shape = RoundedCornerShape(8.dp)
+            Row(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(32.dp)
+                    .clip(shape)
+                    .then(if (active) Modifier.background(palette.surface).border(1.dp, palette.hair, shape) else Modifier)
+                    .selectable(selected = active, role = Role.Tab, onClick = { onSelect(option.value) })
+                    .padding(horizontal = 6.dp),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    option.label,
+                    color = if (active) palette.ink else palette.sub,
+                    fontSize = 12.sp,
+                    fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
     }
 }

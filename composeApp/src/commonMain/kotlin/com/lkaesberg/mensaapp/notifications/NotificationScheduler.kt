@@ -16,7 +16,7 @@ expect class NotificationScheduler() {
      * Persist the user's preferences and re-arm the periodic check.
      * [hourOfDay] is the local-time hour (0–23) when the daily check fires.
      */
-    fun setEnabled(enabled: Boolean, leadDays: Int, hourOfDay: Int)
+    fun setEnabled(enabled: Boolean, hourOfDay: Int)
 
     /** Run an immediate one-shot favorite check (used after toggling settings). */
     fun runCheckNow()

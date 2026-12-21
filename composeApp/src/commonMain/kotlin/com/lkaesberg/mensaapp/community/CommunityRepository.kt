@@ -123,17 +123,34 @@ class CommunityRepository(
         false
     }
 
-    /** The photographers' leaderboard, all time or for the last [days] days. Null on failure. */
-    suspend fun leaderboard(days: Int?): List<LeaderboardRow>? = try {
+    /** The photographers' leaderboard, all time or for the last [days] days, by views or [byLikes]. Null on failure. */
+    suspend fun leaderboard(days: Int?, byLikes: Boolean = false): List<LeaderboardRow>? = try {
         postgrest.rpc(
             "photo_leaderboard",
             buildJsonObject {
                 put("p_device_id", deviceId)
                 put("p_days", days)
+                // Only when needed: the default ranks by views, also on a server without p_by.
+                if (byLikes) put("p_by", "likes")
             },
         ).decodeList<LeaderboardRow>()
     } catch (e: Throwable) {
         println("Error fetching leaderboard: ${e.message}")
+        null
+    }
+
+    /** Likes someone else's photo, or takes the like back. The photo's likes, or null when it didn't go through. */
+    suspend fun setPhotoLike(path: String, liked: Boolean): Int? = try {
+        postgrest.rpc(
+            "set_photo_like",
+            buildJsonObject {
+                put("p_path", path)
+                put("p_device_id", deviceId)
+                put("p_liked", liked)
+            },
+        ).decodeAs<Int>()
+    } catch (e: Throwable) {
+        println("Error liking photo: ${e.message}")
         null
     }
 
@@ -233,6 +250,10 @@ data class PhotoInfo(
     @SerialName("total_photos") val totalPhotos: Int? = null,
     /** Their photos were seen most in the last 7 days. */
     val crown: Boolean = false,
+    /** How many people liked it; everyone sees this. */
+    val likes: Int = 0,
+    /** This install liked it. */
+    val liked: Boolean = false,
 )
 
 @Serializable
@@ -245,6 +266,8 @@ data class LeaderboardRow(
     /** All approved photos (their level); [photos] is this week's in the week view. */
     @SerialName("total_photos") val totalPhotos: Int? = null,
     val crown: Boolean = false,
+    /** Likes their photos got, in the same period as [views]. */
+    val likes: Int = 0,
 )
 
 @Serializable
@@ -256,6 +279,8 @@ data class PhotoStats(
     @SerialName("views_week") val viewsWeek: Int = 0,
     val hidden: Boolean = false,
     val crown: Boolean = false,
+    val likes: Int = 0,
+    @SerialName("likes_week") val likesWeek: Int = 0,
 )
 
 @Serializable

@@ -156,6 +156,7 @@ fun SidePhotosScreen(
                         onDelete = { deletePath = shown.path },
                         onReport = { reportPath = shown.path },
                         onOpenLeaderboard = onOpenLeaderboard,
+                        onToggleLike = { shown.path?.let(state::togglePhotoLike) },
                         modifier = Modifier.weight(1f),
                     )
                 }

@@ -10,17 +10,24 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.background
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import com.lkaesberg.mensaapp.ui.MonoNumericStyle
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -37,7 +44,8 @@ import com.lkaesberg.mensaapp.ui.screens.PrimaryAction
  * The line under a dish's picture: a generated picture says so; a guest
  * photo names its photographer ("Hungriger Knödel"), and one's own adds how
  * many people saw it (tap: the leaderboard) and the delete link. Others' get
- * the report link.
+ * the report link. On the right, the photo's likes: a heart to tap on others'
+ * photos, just the count on one's own.
  */
 @Composable
 fun PhotoCredit(
@@ -47,13 +55,16 @@ fun PhotoCredit(
     onDelete: () -> Unit,
     onReport: () -> Unit,
     onOpenLeaderboard: () -> Unit,
+    onToggleLike: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val palette = MensaTheme.palette
     val s = LocalStrings.current
     val locale = LocalAppLocale.current
+    // Name and links take what's left; the likes sit at the right edge.
+    Row(modifier = modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
     Row(
-        modifier = modifier,
+        modifier = Modifier.weight(1f),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(5.dp),
     ) {
@@ -105,6 +116,50 @@ fun PhotoCredit(
         }
         if (shown.path != null) {
             if (mine) DeletePhotoLink(onClick = onDelete) else ReportPhotoLink(onClick = onReport)
+        }
+    }
+        if (shown.byGuests && info != null && (!mine || info.likes > 0)) {
+            Spacer(Modifier.width(8.dp))
+            LikeButton(likes = info.likes, liked = info.liked, enabled = !mine, onClick = onToggleLike)
+        }
+    }
+}
+
+/** A heart and how many liked the photo. Filled once liked; only the count on one's own photos. */
+@Composable
+private fun LikeButton(likes: Int, liked: Boolean, enabled: Boolean, onClick: () -> Unit) {
+    val palette = MensaTheme.palette
+    val s = LocalStrings.current
+    val tint = if (liked) palette.closed else palette.sub
+    val label = s.community.photoLikes(likes) + if (enabled) ", " + (if (liked) s.community.photoUnlike else s.community.photoLike) else ""
+    Row(
+        modifier = Modifier
+            .clip(RoundedCornerShape(100.dp))
+            .then(
+                if (enabled) Modifier
+                    .border(1.dp, if (liked) palette.closed.copy(alpha = 0.4f) else palette.hair, RoundedCornerShape(100.dp))
+                    .clickable(role = Role.Button, onClick = onClick)
+                else Modifier,
+            )
+            .semantics(mergeDescendants = true) { contentDescription = label }
+            .padding(horizontal = 10.dp, vertical = 5.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
+    ) {
+        Icon(
+            imageVector = if (liked || !enabled) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+            contentDescription = null,
+            tint = tint,
+            modifier = Modifier.size(16.dp),
+        )
+        if (likes > 0) {
+            Text(
+                text = likes.toString(),
+                color = if (liked) palette.closed else palette.ink,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Bold,
+                style = MonoNumericStyle,
+            )
         }
     }
 }

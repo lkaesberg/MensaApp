@@ -103,9 +103,14 @@ class WeeklyPhotoReportWorker(appContext: Context, params: WorkerParameters) :
 
         WeeklyPhotoReport.ensureChannel(ctx, strings.community.photoWeekChannel)
         val notification = NotificationCompat.Builder(ctx, WeeklyPhotoReport.CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.ic_menu_camera)
+            .setSmallIcon(com.lkaesberg.mensaapp.R.drawable.ic_stat_photo)
+            .setColor(NotificationScheduler.ACCENT)
             .setContentTitle(strings.community.photoWeekTitle(stats.viewsWeek))
             .setContentText(strings.community.photoWeekText(PhotographerNames.name(stats.photographer, locale), stats.views))
+            .setStyle(
+                NotificationCompat.BigTextStyle()
+                    .bigText(strings.community.photoWeekText(PhotographerNames.name(stats.photographer, locale), stats.views)),
+            )
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setContentIntent(NotificationScheduler.openAppIntent(ctx, WeeklyPhotoReport.NOTIFICATION_ID))
             .setAutoCancel(true)

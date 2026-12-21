@@ -55,16 +55,14 @@ fun SettingsScreen(
     val canteens by state.canteens.collectAsState()
     val disabledCanteenIds by state.disabledCanteenIds.collectAsState()
     var notifyFavorites by remember { mutableStateOf(settings.getBoolean("notif_favorites", false)) }
-    var leadDays by remember { mutableStateOf(settings.getInt("notif_lead_days", 3)) }
     var notifyHour by remember { mutableStateOf(settings.getInt("notif_time_hour", 9)) }
     var onlyHomeCanteen by remember { mutableStateOf(settings.getBoolean("notif_only_home", false)) }
 
     fun saveAndReschedule() {
         settings.putBoolean("notif_favorites", notifyFavorites)
-        settings.putInt("notif_lead_days", leadDays)
         settings.putInt("notif_time_hour", notifyHour)
         settings.putBoolean("notif_only_home", onlyHomeCanteen)
-        state.notificationScheduler.setEnabled(notifyFavorites, leadDays, notifyHour)
+        state.notificationScheduler.setEnabled(notifyFavorites, notifyHour)
     }
 
     val s = LocalStrings.current
@@ -185,30 +183,6 @@ fun SettingsScreen(
                     lineHeight = 15.sp,
                     modifier = Modifier.background(palette.surface).fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
                 )
-            }
-            DividerLine()
-            Column(modifier = Modifier.background(palette.surface).padding(16.dp)) {
-                Text(s.settingsLeadDays, color = palette.ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                Text(s.settingsLeadDaysHint, color = palette.sub, fontSize = 11.sp)
-                Spacer(Modifier.height(10.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    val options = listOf(0, 1, 3, 7).zip(s.settingsLeadDayOptions)
-                    options.forEach { (days, label) ->
-                        val active = leadDays == days
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .clip(RoundedCornerShape(100.dp))
-                                .background(if (active) palette.forest else palette.paper)
-                                .border(1.dp, if (active) Color.Transparent else palette.hair, RoundedCornerShape(100.dp))
-                                .clickable { leadDays = days; saveAndReschedule() }
-                                .padding(vertical = 8.dp),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Text(label, color = if (active) palette.onAccent else palette.ink, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                        }
-                    }
-                }
             }
             DividerLine()
             Column(modifier = Modifier.background(palette.surface).padding(16.dp)) {
