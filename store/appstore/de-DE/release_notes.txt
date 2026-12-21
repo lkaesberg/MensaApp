@@ -1,5 +1,8 @@
-Behoben:
-• In der Mensa-Auswahl stehen nur noch die Mensen, keine Cafés
-• Beim Frittenchef gehören die Toppings zum Gericht und stehen nicht mehr als Beilage da
-• Bei den Favoriten zählen nur Tage, die schon waren
-• Auf Englisch sind Filter, Ernährungsarten und Zeitangaben übersetzt, und Gerichtnamen kommen ohne Kürzel in Klammern
+Neu:
+• Likes für Fotos: Tippe unter einem Foto auf das Herz. Das beliebteste Foto eines Gerichts steht vorne
+• Ringe und Krone: Dein Fotografen-Name hat ein Bild, ab 15, 50 und 150 Fotos mit Ring, und wessen Fotos in der Woche am meisten gesehen wurden, trägt die Krone
+• Favoriten-Erinnerung: Am Tag, an dem ein Lieblingsgericht auf dem Plan steht, meldet sich die App mit Mensa und Preis
+• Geräte verbinden: Ein Gerät zeigt einen Code, das andere gibt ihn ein. Danach sind Fotos, Likes, Bewertungen und Favoriten auf beiden dieselben
+• Wann ist es voll? Tippe oben auf deine Mensa und sieh es für jeden Wochentag
+• Foto-Rangliste: Wie viele Leute deine Fotos gesehen haben, unter einem zufälligen Namen
+• Eigene Fotos kannst du für alle wieder löschen

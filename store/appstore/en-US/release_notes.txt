@@ -1,5 +1,8 @@
-Fixed:
-• The canteen picker lists only the Mensen, no cafés
-• At the Frittenchef, the toppings belong to the dish and no longer show up as sides
-• Favorites count only days that have passed
-• In English, filters, diet labels and dates are translated, and dish names come without codes in brackets
+New:
+• Like photos: tap the heart below a photo. A dish's most-liked photo comes first
+• Rings and a crown: your photographer name has a picture, gets a ring at 15, 50 and 150 photos, and whoever's photos were seen most that week wears the crown
+• Favorite reminder: on the day a favorite dish is on the menu, the app tells you where and for how much
+• Connect devices: one device shows a code, the other enters it. After that, photos, likes, ratings and favorites are the same on both
+• When is it busy? Tap your canteen at the top to see it for every weekday
+• Photo leaderboard: how many people saw your photos, under a random name
+• Delete your own photos for everyone
