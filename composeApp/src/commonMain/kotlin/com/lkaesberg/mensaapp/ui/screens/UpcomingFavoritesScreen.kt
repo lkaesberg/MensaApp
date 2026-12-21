@@ -174,7 +174,7 @@ private fun DayHeader(date: LocalDate, today: LocalDate, count: Int) {
     val diff = (date.toEpochDays() - today.toEpochDays()).toInt()
     val s = LocalStrings.current
     val weekday = s.weekdaysLong.getOrElse((date.dayOfWeek.isoDayNumber - 1).coerceIn(0, 6)) { "" }
-    val day = "${date.dayOfMonth}. ${s.monthsShort[(date.monthNumber - 1).coerceIn(0, 11)]}"
+    val day = "${s.dayOfMonth(date.dayOfMonth)} ${s.monthsShort[(date.monthNumber - 1).coerceIn(0, 11)]}"
     val primary = when (diff) {
         0 -> s.today.uppercase()
         1 -> s.tomorrow.uppercase()

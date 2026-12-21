@@ -120,7 +120,7 @@ fun SidePhotosScreen(
     // Same window as dishes: on today's plan, or yesterday's for a late upload.
     val canAddPhoto = photoCaptureSupported && day.toEpochDays() in (today.toEpochDays() - 1)..today.toEpochDays()
     val dayLabel = "${s.weekdaysLong[(day.dayOfWeek.isoDayNumber - 1).coerceIn(0, 6)]}, " +
-        "${day.dayOfMonth}. ${s.monthsShort[(day.monthNumber - 1).coerceIn(0, 11)]}"
+        "${s.dayOfMonth(day.dayOfMonth)} ${s.monthsShort[(day.monthNumber - 1).coerceIn(0, 11)]}"
     val isFavorite = sideFavorites.containsSide(name)
 
     Column(modifier = Modifier.fillMaxSize().background(palette.paper)) {

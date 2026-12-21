@@ -82,7 +82,7 @@ fun SidesScreen(
         if (locale == Locale.De) emptyMap() else MenuStructure.englishNames(day?.let { mealsByDate[it] }.orEmpty())
     }
     val dayLabel = day?.let {
-        "${s.weekdaysLong[(it.dayOfWeek.isoDayNumber - 1).coerceIn(0, 6)]}, ${it.dayOfMonth}. ${s.monthsShort[(it.monthNumber - 1).coerceIn(0, 11)]}"
+        "${s.weekdaysLong[(it.dayOfWeek.isoDayNumber - 1).coerceIn(0, 6)]}, ${s.dayOfMonth(it.dayOfMonth)} ${s.monthsShort[(it.monthNumber - 1).coerceIn(0, 11)]}"
     }
 
     Column(modifier = Modifier.fillMaxSize().background(palette.paper)) {

@@ -95,6 +95,14 @@ class EnglishTextTest {
     }
 
     @Test
+    fun datesAndCountsFollowTheLanguage() {
+        assertEquals("28.", StringsDe.dayOfMonth(28))
+        assertEquals("28", StringsEn.dayOfMonth(28))
+        assertEquals("1 Gericht", StringsDe.dishesCount(1))
+        assertEquals("2 Gerichte", StringsDe.mealsCount(2))
+    }
+
+    @Test
     fun newInstallsStartInThePhonesLanguage() {
         assertEquals(Locale.De, Locale.forDevice("de"))
         assertEquals(Locale.De, Locale.forDevice("de-AT"))
