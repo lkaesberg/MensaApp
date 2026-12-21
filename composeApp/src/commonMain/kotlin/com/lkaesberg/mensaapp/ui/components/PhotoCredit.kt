@@ -28,11 +28,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -72,49 +68,58 @@ fun PhotoCredit(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(5.dp),
     ) {
-        // A guest photo with a known photographer shows their avatar, the
-        // rest a small camera or sparkle.
-        if (shown.byGuests && info != null) {
+        val name = info?.let { PhotographerNames.name(it.photographer, locale) }
+        val credit = when {
+            !shown.byGuests || info == null -> null
+            name != null && mine -> s.community.photoMine(name)
+            else -> name
+        }
+        if (credit != null && info != null) {
+            // "Foto von", then the photographer: their avatar and name in ink.
+            Text(
+                text = s.community.photoBy,
+                color = palette.sub,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Medium,
+                maxLines = 1,
+            )
             PhotographerAvatar(
                 seed = info.photographer,
                 size = 20.dp,
                 level = PhotoLevel.of(info.totalPhotos),
                 crown = info.crown,
             )
+            Text(
+                text = credit,
+                color = palette.ink,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false),
+            )
         } else {
+            // No photographer to name: a small camera or sparkle and what the picture is.
             Icon(
                 imageVector = if (shown.byGuests) Icons.Filled.PhotoCamera else Icons.Filled.AutoAwesome,
                 contentDescription = null,
                 tint = palette.sub,
                 modifier = Modifier.size(13.dp),
             )
-        }
-        val name = info?.let { PhotographerNames.name(it.photographer, locale) }
-        val credit = when {
-            !shown.byGuests -> null
-            name != null && mine -> s.community.photoMine(name)
-            name != null -> name
-            else -> null
-        }
-        Text(
-            // "Foto von" in grey, the photographer in ink: clearly who took it.
-            text = if (credit != null) buildAnnotatedString {
-                append(s.community.photoBy + " ")
-                withStyle(SpanStyle(color = palette.ink, fontWeight = FontWeight.SemiBold)) { append(credit) }
-            } else AnnotatedString(
-                when {
+            Text(
+                text = when {
                     !shown.byGuests -> s.photoAiGenerated
                     mine -> s.photoYours
                     else -> s.photoFromGuests
                 },
-            ),
-            color = palette.sub,
-            fontSize = 12.sp,
-            fontWeight = FontWeight.Medium,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f, fill = false),
-        )
+                color = palette.sub,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Medium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false),
+            )
+        }
         val views = info?.views
         if (mine && views != null && views > 0) {
             Text(
