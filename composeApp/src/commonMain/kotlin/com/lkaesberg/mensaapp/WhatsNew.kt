@@ -3,6 +3,7 @@ package com.lkaesberg.mensaapp
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Devices
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.History
@@ -58,7 +59,7 @@ object WhatsNew {
 
     val announcements: List<Announcement> = listOf(
         Announcement(
-            id = 5, // photo likes, avatars with level rings and the crown, favourite reminders (now on iPhone too)
+            id = 5, // photo likes, avatars with level rings and the crown, favourite reminders (now on iPhone too), connecting devices
             highlights = listOf(
                 Highlight(
                     icon = Icons.Filled.Favorite,
@@ -82,6 +83,13 @@ object WhatsNew {
                     en = "Favorite reminder" to
                         "Turn it on in Settings: on the day a favorite dish is on the menu, the app tells you where and for how much.",
                     available = !getPlatform().isWeb,
+                ),
+                Highlight(
+                    icon = Icons.Filled.Devices,
+                    de = "Geräte verbinden" to
+                        "Neues Handy oder auch im Web? In den Einstellungen unter „Geräte verbinden“ zeigt ein Gerät einen Code, das andere gibt ihn ein. Danach sind Fotos, Likes, Bewertungen und Favoriten auf beiden dieselben.",
+                    en = "Connect devices" to
+                        "New phone, or the web too? In Settings under “Connect devices”, one device shows a code and the other enters it. After that, photos, likes, ratings and favorites are the same on both.",
                 ),
             ),
         ),

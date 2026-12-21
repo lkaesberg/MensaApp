@@ -38,7 +38,12 @@ import com.lkaesberg.mensaapp.data.UserRole
 import com.lkaesberg.mensaapp.i18n.LocalStrings
 import com.lkaesberg.mensaapp.i18n.roleLong
 import com.lkaesberg.mensaapp.ui.MensaTheme
+import com.lkaesberg.mensaapp.ui.components.LinkDevicesDialog
 import com.lkaesberg.mensaapp.ui.components.PrivacyPolicyLink
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Devices
+import androidx.compose.material3.Icon
+import androidx.compose.foundation.layout.size
 import com.lkaesberg.mensaapp.ui.components.MTopBar
 
 @Composable
@@ -295,6 +300,34 @@ fun SettingsScreen(
                     fontSize = 11.sp,
                     lineHeight = 15.sp,
                     modifier = Modifier.background(palette.surface).fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
+                )
+            }
+
+            // Same photos, likes, ratings and favourites on another device.
+            val linked by state.deviceSync.linked.collectAsState()
+            var linking by remember { mutableStateOf(false) }
+            SectionHeader(s.sync.section)
+            DividerLine()
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(palette.surface)
+                    .clickable { linking = true }
+                    .padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(s.sync.row, color = palette.ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    Text(if (linked) s.sync.rowHintLinked else s.sync.rowHint, color = palette.sub, fontSize = 11.sp)
+                }
+                Icon(Icons.Filled.Devices, contentDescription = null, tint = palette.forest, modifier = Modifier.size(20.dp))
+            }
+            DividerLine()
+            if (linking) {
+                LinkDevicesDialog(
+                    createCode = state::createLinkCode,
+                    linkWithCode = state::linkWithCode,
+                    onDismiss = { linking = false },
                 )
             }
 

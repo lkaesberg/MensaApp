@@ -5,7 +5,11 @@ import com.lkaesberg.mensaapp.community.LeaderboardRow
 import com.lkaesberg.mensaapp.community.PhotoInfo
 import com.lkaesberg.mensaapp.community.PhotoStats
 import com.lkaesberg.mensaapp.community.UploadResult
+import com.lkaesberg.mensaapp.community.adoptDeviceId
 import com.lkaesberg.mensaapp.community.deviceIdFrom
+import com.lkaesberg.mensaapp.sync.DeviceSync
+import com.lkaesberg.mensaapp.sync.LinkCode
+import com.lkaesberg.mensaapp.sync.LinkResult
 import com.lkaesberg.mensaapp.data.CanteenInfo
 import com.lkaesberg.mensaapp.data.CanteenStaticData
 import com.lkaesberg.mensaapp.data.Locale
@@ -285,7 +289,40 @@ class MealsAppState(
 
     // ─── community photos & ratings ───
 
-    val community = CommunityRepository(SupabaseProvider.client().postgrest, deviceIdFrom(settings))
+    /** Replaced when this device connects to another one and takes over its id. */
+    var community = CommunityRepository(SupabaseProvider.client().postgrest, deviceIdFrom(settings))
+        private set
+
+    /** Connecting devices with a code, and the favourites of connected devices. */
+    val deviceSync = DeviceSync(SupabaseProvider.client().postgrest, settings, favoritesManager) { community.deviceId }
+
+    init {
+        favoritesManager.onLocalChange = { deviceSync.favoritesChanged(background) }
+    }
+
+    /** A code for another device to enter; null without an answer. */
+    suspend fun createLinkCode(): LinkCode? = deviceSync.createCode()
+
+    /**
+     * Enters another device's code. On success this device uses that one's id:
+     * its photos, likes, ratings and favourites are the same here from now on.
+     */
+    suspend fun linkWithCode(code: String): LinkResult = deviceSync.redeem(code) { shared ->
+        adoptDeviceId(settings, shared)
+        community = CommunityRepository(SupabaseProvider.client().postgrest, shared)
+        // What was known about photos and the leaderboard was for the old id.
+        _photoInfo.value = emptyMap()
+        photoInfoAsked.clear()
+        _leaderboard.value = emptyMap()
+        _myPhotoStats.value = null
+        refreshFromOtherDevices()
+    }
+
+    /** Own photos and ratings as the server has them, which includes the other connected devices'. */
+    private suspend fun refreshFromOtherDevices() {
+        community.myPhotoPaths()?.let { saveMyPhotos(it.reversed().toSet()) }
+        deviceSync.myRatings()?.let { rated -> saveMyRatings(rated.associate { it.mealId to it.stars }) }
+    }
 
     /** Stars this install gave, by meal id. Only kept locally, to show your own rating. */
     private val _myRatings = MutableStateFlow(loadMyRatings())
@@ -595,6 +632,10 @@ class MealsAppState(
             requests += refreshHoursAndOccupancy(this, force)
             refreshMyPhotos(this)
             syncPhotoStatsSetting(this)
+            if (deviceSync.linked.value) launch {
+                deviceSync.pull()
+                refreshFromOtherDevices()
+            }
             // A canteen from the last run: its menu doesn't wait for the canteen list.
             if (_selectedCanteen.value != null) {
                 requests += loadMealsForSelected(this, force)

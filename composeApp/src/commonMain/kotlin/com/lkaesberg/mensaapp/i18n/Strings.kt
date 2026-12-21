@@ -137,6 +137,8 @@ data class Strings(
 
     // Texts of the favourite reminder itself (Android and iOS)
     val notification: NotificationStrings,
+    // Connecting devices with a code (Settings → Geräte)
+    val sync: SyncStrings,
 
     // Status row
     val openClosedDot: String,
@@ -328,6 +330,29 @@ data class CommunityStrings(
     val photoWeekText: (name: String, total: Int) -> String,
 )
 
+/** Connecting devices with a code: same photos, likes, ratings and favourites. */
+class SyncStrings(
+    val section: String,
+    val row: String,
+    val rowHint: String,
+    val rowHintLinked: String,
+    val intro: String,
+    val showCode: String,
+    val enterCode: String,
+    val codeHint: String,
+    val codeExpired: String,
+    val newCode: String,
+    val enterHint: String,
+    val codeField: String,
+    val connect: String,
+    val wrongCode: String,
+    val tooManyAttempts: String,
+    val offline: String,
+    val linked: String,
+    val back: String,
+    val close: String,
+)
+
 /** The favourite reminder on Android and iOS. */
 class NotificationStrings(
     val channelName: String,
@@ -447,6 +472,27 @@ val StringsDe = Strings(
     settingsTestNotification = "Push jetzt prüfen",
     settingsAllowNotifications = "Benachrichtigungen erlauben",
     settingsContinueWithoutNotifications = "Ohne Benachrichtigungen fortfahren",
+    sync = SyncStrings(
+        section = "GERÄTE",
+        row = "Geräte verbinden",
+        rowHint = "Deine Fotos, Likes, Bewertungen und Favoriten auf dem Handy und im Web",
+        rowHintLinked = "Verbunden. Favoriten werden abgeglichen.",
+        intro = "Auf mehreren Geräten dieselben Fotos, Likes, Bewertungen und Favoriten: Zeig auf einem Gerät einen Code an und gib ihn auf dem anderen ein. Das geht auch im Web.",
+        showCode = "Code anzeigen",
+        enterCode = "Code eingeben",
+        codeHint = "Gib diesen Code auf dem anderen Gerät in den Einstellungen unter „Geräte verbinden“ ein. Er gilt 10 Minuten und einmal.",
+        codeExpired = "Der Code ist abgelaufen.",
+        newCode = "Neuer Code",
+        enterHint = "Den Code zeigt dir das andere Gerät in den Einstellungen unter „Geräte verbinden“. Was dieses Gerät schon hat, kommt dazu.",
+        codeField = "Code",
+        connect = "Verbinden",
+        wrongCode = "Der Code stimmt nicht oder ist abgelaufen.",
+        tooManyAttempts = "Zu viele falsche Codes. Versuch es in einer Stunde wieder.",
+        offline = "Keine Verbindung. Versuch es gleich noch einmal.",
+        linked = "Verbunden. Fotos, Likes, Bewertungen und Favoriten sind jetzt auf beiden Geräten dieselben.",
+        back = "Zurück",
+        close = "Schließen",
+    ),
     notification = NotificationStrings(
         channelName = "Favoriten heute",
         channelDescription = "Eine Erinnerung am Tag, wenn ein Lieblingsgericht auf dem Plan steht",
@@ -753,6 +799,27 @@ val StringsEn = Strings(
     settingsTestNotification = "Test now",
     settingsAllowNotifications = "Allow notifications",
     settingsContinueWithoutNotifications = "Continue without notifications",
+    sync = SyncStrings(
+        section = "DEVICES",
+        row = "Connect devices",
+        rowHint = "Your photos, likes, ratings and favorites on phone and web",
+        rowHintLinked = "Connected. Favorites stay in sync.",
+        intro = "The same photos, likes, ratings and favorites on several devices: show a code on one device and enter it on the other. Works on the web too.",
+        showCode = "Show code",
+        enterCode = "Enter code",
+        codeHint = "Enter this code on the other device in Settings under “Connect devices”. It works once, for 10 minutes.",
+        codeExpired = "The code has expired.",
+        newCode = "New code",
+        enterHint = "The other device shows the code in Settings under “Connect devices”. What this device already has is added.",
+        codeField = "Code",
+        connect = "Connect",
+        wrongCode = "That code is wrong or has expired.",
+        tooManyAttempts = "Too many wrong codes. Try again in an hour.",
+        offline = "No connection. Try again in a moment.",
+        linked = "Connected. Photos, likes, ratings and favorites are now the same on both devices.",
+        back = "Back",
+        close = "Close",
+    ),
     notification = NotificationStrings(
         channelName = "Favorites today",
         channelDescription = "One reminder on the day a favorite dish is on the menu",

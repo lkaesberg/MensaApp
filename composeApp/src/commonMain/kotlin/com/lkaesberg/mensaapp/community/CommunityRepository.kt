@@ -308,4 +308,9 @@ fun deviceIdFrom(settings: Settings): String {
     return id
 }
 
+/** After connecting to another device: this install uses that one's id from now on. */
+fun adoptDeviceId(settings: Settings, id: String) {
+    settings.putString(DEVICE_ID_KEY, id.lowercase())
+}
+
 private const val DEVICE_ID_KEY = "device_id"
