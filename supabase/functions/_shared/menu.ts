@@ -355,6 +355,104 @@ export function isRealSide(name: string): boolean {
   return !head.split(/\s+/).some((w) => CONDIMENT_END_RE.test(w));
 }
 
+// ───── Buffet counters ─────────────────────────────────────────────────────
+//
+// Beats&Bites (Mensa am Turm) is a counter of small dishes, each "<dish> auf
+// <base>": the title is the first dish and essen2 goes on "auf, <its base>,
+// <dish 2>, auf, <base 2>, …", ending with a few dishes without a base and
+// their sauce or dip ("Kleine Portion Germknödel …, hausgemachte Sauce
+// Vanilla"). Each dish is its own card, with its own photos, ratings and
+// favourite, so the sync stores one meal per dish (splitBuffetCounter).
+
+const BUFFET_COUNTER_RE = /beats\s*&\s*bites/i;
+
+/** Comma split outside parentheses, so the allergen codes stay with their item. */
+function topLevelParts(text: string): string[] {
+  const parts: string[] = [];
+  let depth = 0;
+  let cur = '';
+  for (const ch of text) {
+    if (ch === '(') depth++;
+    if (ch === ')') depth = Math.max(0, depth - 1);
+    if (ch === ',' && depth === 0) {
+      parts.push(cur);
+      cur = '';
+    } else {
+      cur += ch;
+    }
+  }
+  parts.push(cur);
+  return parts.map((p) => p.trim()).filter(Boolean);
+}
+
+const ON_RE = /^(auf|on)$/i;
+
+/** A counter of "<dish> auf <base>" dishes: Beats&Bites, or anything listing at least two such pairs. */
+export function isBuffetCounter(category: string | null | undefined, description: string | null | undefined): boolean {
+  if (BUFFET_COUNTER_RE.test(category ?? '')) return true;
+  return topLevelParts(description ?? '').filter((p) => ON_RE.test(p)).length >= 2;
+}
+
+export interface BuffetDish {
+  /** "Vegane Cocktail Samosa auf Harissa Minz-Couscous", without codes. */
+  name: string;
+  /** The allergen and additive codes of its parts: "3", "a.1", "g", … */
+  codes: string[];
+}
+
+/** A sauce or dip ("hausgemachte Sauce Vanilla", "Kräuterquark Dip") belongs to the dish before it. */
+function isCondiment(name: string): boolean {
+  const head = name.toLowerCase().split(SIDE_HEAD_SPLIT_RE)[0];
+  return head.split(/\s+/).some((w) => CONDIMENT_END_RE.test(w));
+}
+
+/**
+ * The dishes of a buffet counter, from its title and essen2 (or the English
+ * pair, lang 'en'): each with its base and its sauce, in menu order.
+ */
+export function splitBuffetCounter(title: string, description: string | null | undefined, lang: Lang = 'de'): BuffetDish[] {
+  const on = lang === 'de' ? 'auf' : 'on';
+  const plus = lang === 'de' ? ', dazu ' : ', with ';
+  const item = (raw: string): BuffetDish => ({
+    name: tidy(raw.replace(/\s*\([^)]*\)/g, '')),
+    codes: [...raw.matchAll(/\(([^)]*)\)/g)].flatMap((m) => m[1].split(',').map((c) => c.trim()).filter((c) => CODE_RE.test(c))),
+  });
+  const join = (a: BuffetDish, sep: string, b: BuffetDish): BuffetDish => ({ name: `${a.name}${sep}${b.name}`, codes: [...a.codes, ...b.codes] });
+
+  const w = WORDS[lang];
+  const dishes: BuffetDish[] = [];
+  let cur: BuffetDish | null = title.trim() ? item(title) : null;
+  // The connector before the next item: "auf, Curryreis", "mit, Vanillesauce".
+  let conn: Exclude<Connector, 'extra'> | null = null;
+  for (const part of topLevelParts(description ?? '')) {
+    const bare = CONNECTOR_WORDS[part.toLowerCase()];
+    if (bare && bare !== 'extra') {
+      conn = bare;
+      continue;
+    }
+    const lead = LEADING_CONNECTOR_RE.exec(part);
+    const leadConn = lead ? CONNECTOR_WORDS[lead[1].toLowerCase()] : undefined;
+    if (leadConn && leadConn !== 'extra') conn = leadConn;
+    const next = item(leadConn && leadConn !== 'extra' ? lead![2] : part);
+    if (!next.name) continue;
+    if (cur && isCondiment(next.name)) {
+      cur = join(cur, plus, next); // its sauce or dip, also after "auf"
+    } else if (cur && conn) {
+      cur = join(cur, ` ${conn === 'on' ? on : w[conn]} `, next); // its base, or the rest of its name
+    } else {
+      if (cur) dishes.push(cur);
+      cur = next;
+    }
+    conn = null;
+  }
+  if (cur) dishes.push(cur);
+
+  const seen = new Set<string>();
+  return dishes
+    .filter((d) => d.name && !seen.has(d.name.toLowerCase()) && seen.add(d.name.toLowerCase()))
+    .map((d) => ({ name: d.name, codes: [...new Set(d.codes)] }));
+}
+
 export interface PhotoItem {
   name: string;
   course: 'side' | 'salad' | 'dessert';

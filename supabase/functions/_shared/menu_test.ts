@@ -8,7 +8,9 @@ import {
   isNonDishEntry,
   isRealSide,
   parseAccompaniments,
+  isBuffetCounter,
   isCombinedDish,
+  splitBuffetCounter,
   photoItemsOf,
   sideImageFile,
   withoutMenuLabel,
@@ -316,4 +318,74 @@ Deno.test('withoutMenuLabel leaves the dish', () => {
   assertEquals(withoutMenuLabel('Weihnachtsmenü'), 'Weihnachtsmenü');
   assertEquals(withoutMenuLabel('Gemüselasagne aus dem Ofen'), 'Gemüselasagne aus dem Ofen');
   assertEquals(withoutMenuLabel('Menu of the day'), 'Menu of the day');
+});
+
+Deno.test('buffet counter: every "<dish> auf <base>" is a dish of its own', () => {
+  const dishes = splitBuffetCounter(
+    'Falafel mit Ingwer und Roter Bete (3,a.1,a)',
+    'auf, Thailändischer Glasnudelsalat mit frischem Koriander (1,3,e,k), Vegane Mini Frühlingsrollen mit Gemüse gefüllt (3,a.1,a,f,k), ' +
+      'auf, Sesam-Duftreis (k), Vegane Cocktail Samosa (a.1,a), auf, Harissa Minz-Couscous (1,3,a.1,a), ' +
+      'Veganes Kimchi-Knusper-Patty (3,a,a.2,a.1,f), auf, Chinagemüse (1,a.1,a,f,l), Vegane Nuggets in knuspriger Panade (3,a.1,a), ' +
+      'auf, Kichererbsenreis, Kleine Portion Germknödel mit Sauerkirschfüllung (1,a.1,a,g), hausgemachte Sauce Vanilla (g)',
+  );
+  assertEquals(dishes.map((d) => d.name), [
+    'Falafel mit Ingwer und Roter Bete auf Thailändischer Glasnudelsalat mit frischem Koriander',
+    'Vegane Mini Frühlingsrollen mit Gemüse gefüllt auf Sesam-Duftreis',
+    'Vegane Cocktail Samosa auf Harissa Minz-Couscous',
+    'Veganes Kimchi-Knusper-Patty auf Chinagemüse',
+    'Vegane Nuggets in knuspriger Panade auf Kichererbsenreis',
+    'Kleine Portion Germknödel mit Sauerkirschfüllung, dazu hausgemachte Sauce Vanilla',
+  ]);
+  assertEquals(dishes[2].codes, ['a.1', 'a', '1', '3']);
+  assertEquals(dishes[5].codes, ['1', 'a.1', 'a', 'g']);
+});
+
+Deno.test('buffet counter: dishes without a base, a dip, English', () => {
+  assertEquals(
+    splitBuffetCounter(
+      'Falafel mit Ingwer und Roter Bete (3,a.1,a)',
+      'auf, Curryreis, Vegane Onion Pakora, auf, Harissa Minz-Couscous (1,3,a.1,a), ' +
+        'Kartoffeltaschen mit Tomate und Mozzarella (3,g), Kräuterquark Dip (g), Veganes Tandoori Garlic Naan',
+    ).map((d) => d.name),
+    [
+      'Falafel mit Ingwer und Roter Bete auf Curryreis',
+      'Vegane Onion Pakora auf Harissa Minz-Couscous',
+      'Kartoffeltaschen mit Tomate und Mozzarella, dazu Kräuterquark Dip',
+      'Veganes Tandoori Garlic Naan',
+    ],
+  );
+  assertEquals(
+    splitBuffetCounter(
+      'vegan falafel with ginger and beetroot (3,a.1,a)',
+      'on, chickpea rice, Small portion yeast dumplings filled with morello cherries (1,a.1,a,g), homemade vanilla sauce (g)',
+      'en',
+    ).map((d) => d.name),
+    [
+      'vegan falafel with ginger and beetroot on chickpea rice',
+      'Small portion yeast dumplings filled with morello cherries, with homemade vanilla sauce',
+    ],
+  );
+});
+
+Deno.test('buffet counter: by name, or by its "auf" pairs', () => {
+  assertEquals(isBuffetCounter('Beats&Bites MAT', ''), true);
+  assertEquals(isBuffetCounter('Menü 1', 'auf, Reis, Tofu, auf, Nudeln'), true);
+  assertEquals(isBuffetCounter('Menü 1', 'auf, Curryreis mit Ananasstücken, Frühlingszwiebelröllchen'), false);
+});
+
+Deno.test('buffet counter: a sauce after "auf" and a lone "mit" stay with their dish', () => {
+  assertEquals(
+    splitBuffetCounter(
+      'Vegane Gemüse-Kartoffel-Bites (a.1,a)',
+      'auf, Harissa Minz-Couscous (1,3), Kartoffeltaschen mit Tomate und Mozzarella (3,g), auf, vegane Remouladensauce (9,f,j), ' +
+        'Veganes Schnitzel (3,a.1,a), mit, Vegane Champignons a la creme mit Gemüsestreifen (3,f,i), ' +
+        'Kleine Portion Marillenknödel (a.1,a,c,g), mit, hausgemachte Vanillesauce (g)',
+    ).map((d) => d.name),
+    [
+      'Vegane Gemüse-Kartoffel-Bites auf Harissa Minz-Couscous',
+      'Kartoffeltaschen mit Tomate und Mozzarella, dazu vegane Remouladensauce',
+      'Veganes Schnitzel mit Vegane Champignons a la creme mit Gemüsestreifen',
+      'Kleine Portion Marillenknödel, dazu hausgemachte Vanillesauce',
+    ],
+  );
 });

@@ -39,7 +39,7 @@ import {
 } from '../_shared/supabase.ts';
 import { CANTEEN_SLUGS, CANTEEN_EXTERNAL_IDS, resolveKnownCanteen } from '../_shared/canteens.ts';
 import { CODE_RE, parseEuroCents, stripAllergenParens } from '../_shared/text.ts';
-import { classifyCourse, Course, foldMenuLabel, isNonDishEntry, parseAccompaniments } from '../_shared/menu.ts';
+import { classifyCourse, Course, foldMenuLabel, isBuffetCounter, isNonDishEntry, parseAccompaniments, splitBuffetCounter } from '../_shared/menu.ts';
 import { berlinClock, sameDish, takenOffDuringService } from '../_shared/service.ts';
 
 const URL_BASE = 'https://app.studentenwerk-goettingen.de/api/mensaplanAll';
@@ -226,6 +226,74 @@ function parseSpeise(speise: Element, mensaName: string): Speise | null {
   };
 }
 
+// ───── Buffet counters ─────────────────────────────────────────────────────
+
+/**
+ * Beats&Bites lists several small dishes under one upstream id; each becomes
+ * a meal of its own (one card, its own photos, ratings and favourite). The id
+ * comes from the dish's name — negative, so it never meets an upstream id —
+ * and the same dish on another day is the same meal.
+ */
+function splitBuffet(s: Speise): Speise[] {
+  if (s.course !== 'main' || !isBuffetCounter(s.category, s.description)) return [s];
+  const de = splitBuffetCounter(s.rawTitle, s.description, 'de');
+  if (de.length < 2) return [s];
+  const en = s.titleEn ? splitBuffetCounter(s.titleEn, s.descriptionEn, 'en') : [];
+  return de.map((dish, i) => {
+    const raw = dish.codes.length ? `${dish.name} (${dish.codes.join(',')})` : dish.name;
+    const { allergens, additives } = splitCodes(dish.codes.join(','));
+    return {
+      ...s,
+      externalId: buffetDishId(dish.name),
+      rawTitle: raw,
+      cleanTitle: dish.name,
+      fullText: raw,
+      description: '',
+      // The English list only counts when it splits the same way.
+      titleEn: en.length === de.length ? en[i].name : null,
+      descriptionEn: null,
+      sides: [],
+      sidesEn: [],
+      alternatives: [],
+      alternativesEn: [],
+      allergens,
+      additives,
+      icons: buffetDishIcons(s.icons, dish.name, allergens),
+      // Upstream's rating and recipe are the first dish's.
+      rating: i === 0 ? s.rating : null,
+      recipeName: i === 0 ? s.recipeName : null,
+    };
+  });
+}
+
+/** FNV-1a of the lower-cased name, as a negative int4. */
+function buffetDishId(name: string): number {
+  let h = 0x811c9dc5;
+  for (const ch of name.toLowerCase().replace(/\s+/g, ' ').trim()) {
+    h ^= ch.codePointAt(0)!;
+    h = Math.imul(h, 0x01000193);
+  }
+  return -((h >>> 1) || 1);
+}
+
+const BUFFET_MEAT_RE = /hähnchen|hühnchen|chicken|pute|turkey|schwein|pork|rind|beef|lamm|lamb|speck|bacon|schinken|ham\b|wurst|sausage/i;
+
+/**
+ * Upstream's diet flags describe the first dish. Another one keeps them unless
+ * its name or codes say otherwise: "Vegane …" is vegan, milk (g) or egg (c)
+ * makes it vegetarian at most, fish, crustaceans, molluscs (d, b, n) or meat
+ * none of the two.
+ */
+function buffetDishIcons(headIcons: string[], name: string, allergens: string[]): string[] {
+  const rest = headIcons.filter((i) => i !== 'vegan' && i !== 'vegetarisch');
+  const has = (c: string) => allergens.includes(c);
+  if (BUFFET_MEAT_RE.test(name) || has('d') || has('b') || has('n')) return rest;
+  if (/\bvegan/i.test(name) && !has('g') && !has('c')) return ['vegan', ...rest];
+  if (headIcons.includes('vegan')) return [has('g') || has('c') ? 'vegetarisch' : 'vegan', ...rest];
+  if (headIcons.includes('vegetarisch')) return ['vegetarisch', ...rest];
+  return rest;
+}
+
 interface ParsedDay {
   speisen: Speise[];
   // <mensa name>s that published something we understood: at least one dish,
@@ -256,7 +324,7 @@ function parseDayXml(xml: string): ParsedDay {
     for (const speiseNode of mensa.querySelectorAll('speise')) {
       const el = speiseNode as Element;
       const speise = parseSpeise(el, name);
-      if (speise) speisen.push(speise);
+      if (speise) speisen.push(...splitBuffet(speise));
       published ||= speise !== null || isNonDishEntry(txt(el, 'essen'), txt(el, 'preis'));
     }
     if (published) mensaNames.push(name);
