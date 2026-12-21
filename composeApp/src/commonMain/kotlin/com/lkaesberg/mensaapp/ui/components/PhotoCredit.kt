@@ -28,7 +28,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -86,14 +90,24 @@ fun PhotoCredit(
             )
         }
         val name = info?.let { PhotographerNames.name(it.photographer, locale) }
+        val credit = when {
+            !shown.byGuests -> null
+            name != null && mine -> s.community.photoMine(name)
+            name != null -> name
+            else -> null
+        }
         Text(
-            text = when {
-                !shown.byGuests -> s.photoAiGenerated
-                name != null && mine -> s.community.photoMine(name)
-                name != null -> name
-                mine -> s.photoYours
-                else -> s.photoFromGuests
-            },
+            // "Foto von" in grey, the photographer in ink: clearly who took it.
+            text = if (credit != null) buildAnnotatedString {
+                append(s.community.photoBy + " ")
+                withStyle(SpanStyle(color = palette.ink, fontWeight = FontWeight.SemiBold)) { append(credit) }
+            } else AnnotatedString(
+                when {
+                    !shown.byGuests -> s.photoAiGenerated
+                    mine -> s.photoYours
+                    else -> s.photoFromGuests
+                },
+            ),
             color = palette.sub,
             fontSize = 12.sp,
             fontWeight = FontWeight.Medium,

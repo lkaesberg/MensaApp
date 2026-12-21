@@ -285,8 +285,23 @@ fun MealDetailScreen(
         }
         item {
             Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+                // Right under the photo: who took it (and its likes), or that it is generated.
+                val shownImage = gallery.getOrNull(pagerState.currentPage)
+                val credited = shownImage != null && (shownImage.byGuests || aiImageUrl(target.meals) != null)
+                if (shownImage != null && credited) {
+                    Spacer(Modifier.height(10.dp))
+                    PhotoCredit(
+                        shown = shownImage,
+                        info = shownImage.path?.let { photoInfo[it] },
+                        mine = shownImage.path != null && shownImage.path in myPhotos,
+                        onDelete = { deletePath = shownImage.path },
+                        onReport = { reportPath = shownImage.path },
+                        onOpenLeaderboard = onOpenLeaderboard,
+                        onToggleLike = { shownImage.path?.let(state::togglePhotoLike) },
+                    )
+                }
                 // The photo ends in a hard edge now, so the title needs room.
-                Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.height(if (credited) 12.dp else 16.dp))
                 val locale = LocalAppLocale.current
                 // A side/dessert counter is titled by the counter, not by
                 // whichever of its options upstream happened to list first.
@@ -366,20 +381,6 @@ fun MealDetailScreen(
                             )
                         }
                     }
-                }
-                // Which picture is showing: a guest photo and who took it, or the generated one.
-                val shownImage = gallery.getOrNull(pagerState.currentPage)
-                if (shownImage != null && (shownImage.byGuests || aiImageUrl(target.meals) != null)) {
-                    Spacer(Modifier.height(8.dp))
-                    PhotoCredit(
-                        shown = shownImage,
-                        info = shownImage.path?.let { photoInfo[it] },
-                        mine = shownImage.path != null && shownImage.path in myPhotos,
-                        onDelete = { deletePath = shownImage.path },
-                        onReport = { reportPath = shownImage.path },
-                        onOpenLeaderboard = onOpenLeaderboard,
-                        onToggleLike = { shownImage.path?.let(state::togglePhotoLike) },
-                    )
                 }
                 // Only a made-up picture so far: ask those eating it for a real one.
                 if (canAddPhoto && gallery.none { it.byGuests } && aiImageUrl(target.meals) != null) {

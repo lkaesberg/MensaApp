@@ -91,12 +91,36 @@
                     'Aktualisiere ihn oder nutze die App aus dem App Store oder von Google Play.');
                 return;
             }
+            // After the start, an error in the app can leave the page drawn but dead to taps.
+            // Say so with a way out, and keep the error (localStorage "last_web_error") to find the cause.
+            var brokenShown = false;
+            function brokeAfterStart(detail) {
+                try {
+                    localStorage.setItem('last_web_error', new Date().toISOString() + ' ' + String(detail).slice(0, 2000));
+                } catch (ignored) {}
+                if (brokenShown) return;
+                brokenShown = true;
+                var bar = document.createElement('button');
+                bar.type = 'button';
+                bar.textContent = 'Etwas ist schiefgelaufen · Neu laden';
+                bar.style.cssText = 'position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);' +
+                    'z-index:10000;border:0;border-radius:100px;padding:12px 20px;white-space:nowrap;background:#2F5D4A;color:#fff;' +
+                    'font:600 14px system-ui,-apple-system,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.25);cursor:pointer';
+                bar.addEventListener('click', function () { location.reload(); });
+                onBody(function () { document.body.appendChild(bar); });
+            }
+            function errorText(e) {
+                var err = e && (e.error || e.reason);
+                return (err && (err.stack || err.message)) || (e && e.message) || String(err || e);
+            }
             window.addEventListener('error', function (e) {
                 // Failing images or fonts do not stop the app; only script errors do.
                 if (e && e.target && e.target !== window && e.target.tagName !== 'SCRIPT') return;
-                fail();
+                if (ready) brokeAfterStart(errorText(e)); else fail();
             }, true);
-            window.addEventListener('unhandledrejection', fail);
+            window.addEventListener('unhandledrejection', function (e) {
+                if (ready) brokeAfterStart(errorText(e)); else fail();
+            });
             setTimeout(function () {
                 if (!failed) showProblem('Das dauert länger als sonst.', 'Bei langsamer Verbindung kann das etwas dauern.');
             }, 20000);

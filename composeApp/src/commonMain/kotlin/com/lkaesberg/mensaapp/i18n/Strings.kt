@@ -287,6 +287,8 @@ data class Strings(
 data class CommunityStrings(
     /** Under one's own photo: the photographer name with "(du)". */
     val photoMine: (String) -> String,
+    /** Before the photographer's name under a photo: "Foto von". */
+    val photoBy: String,
     val photoSeenBy: (Int) -> String,
     val photoAddBadge: String,
     val photoAiReplaceTitle: String,
@@ -553,6 +555,7 @@ val StringsDe = Strings(
     photoDeleteFailed = "Löschen hat nicht geklappt. Prüfe deine Verbindung.",
     community = CommunityStrings(
         photoMine = { name -> "$name (du)" },
+        photoBy = "Foto von",
         photoSeenBy = { n -> if (n == 1) "von 1 Person gesehen" else "von $n Leuten gesehen" },
         photoAddBadge = "Noch kein echtes Foto. Mach eins!",
         photoAiReplaceTitle = "Das ist ein KI-Bild",
@@ -880,6 +883,7 @@ val StringsEn = Strings(
     photoDeleteFailed = "Deleting didn't work. Check your connection.",
     community = CommunityStrings(
         photoMine = { name -> "$name (you)" },
+        photoBy = "Photo by",
         photoSeenBy = { n -> if (n == 1) "seen by 1 person" else "seen by $n people" },
         photoAddBadge = "No real photo yet. Take one!",
         photoAiReplaceTitle = "This is an AI image",
