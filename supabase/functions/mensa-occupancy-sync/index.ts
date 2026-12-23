@@ -12,6 +12,7 @@ import {
   log,
   supabase,
 } from '../_shared/supabase.ts';
+import { serviceOnly } from '../_shared/caller.ts';
 
 const URL = 'https://app.studentenwerk-goettingen.de/api/frequenz';
 
@@ -78,7 +79,7 @@ async function anyMensaOpen(): Promise<boolean> {
   });
 }
 
-Deno.serve(async () => {
+Deno.serve(serviceOnly(async () => {
   log('── mensa-occupancy-sync ──');
   if (!(await anyMensaOpen())) {
     log('no mensa open → skip');
@@ -156,4 +157,4 @@ Deno.serve(async () => {
     JSON.stringify({ ok: true, inserted: rows.length, observed_at: observedAt }),
     { headers: { 'Content-Type': 'application/json' } },
   );
-});
+}));

@@ -33,6 +33,7 @@
 import OpenAI from 'https://deno.land/x/openai@v4.24.0/mod.ts';
 import { Image } from 'https://deno.land/x/imagescript@1.2.15/mod.ts';
 import { log, mapWithConcurrency, sleep, supabase } from '../_shared/supabase.ts';
+import { serviceOnly } from '../_shared/caller.ts';
 import { stripAllergenParens } from '../_shared/text.ts';
 import { buildImagePrompt } from '../_shared/image_prompt.ts';
 import { isNonDishEntry, PhotoItem, photoItemsOf, sideImageFile } from '../_shared/menu.ts';
@@ -231,7 +232,7 @@ async function generateSide(openai: OpenAI, item: PhotoItem): Promise<void> {
   log(`BG: ✔ ${item.course} "${item.name}" (${note})`);
 }
 
-Deno.serve(async (req) => {
+Deno.serve(serviceOnly(async (req) => {
   log('── invocation ──');
   const url = new URL(req.url);
   const limit = Number(url.searchParams.get('limit') ?? Deno.env.get('MAX_IMAGES') ?? '8');
@@ -299,4 +300,4 @@ Deno.serve(async (req) => {
     }),
     { status: 202, headers: { 'Content-Type': 'application/json' } },
   );
-});
+}));

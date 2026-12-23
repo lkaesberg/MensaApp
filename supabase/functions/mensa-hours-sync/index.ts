@@ -17,6 +17,7 @@ import {
   log,
   supabase,
 } from '../_shared/supabase.ts';
+import { serviceOnly } from '../_shared/caller.ts';
 import { CANTEEN_SLUGS, CANTEEN_EXTERNAL_IDS, resolveKnownCanteen } from '../_shared/canteens.ts';
 
 const URL = 'https://app.studentenwerk-goettingen.de/api/oeffnungszeiten';
@@ -53,7 +54,7 @@ interface DayRow {
   updated_at: string;
 }
 
-Deno.serve(async () => {
+Deno.serve(serviceOnly(async () => {
   log('── mensa-hours-sync ──');
   const res = await fetchWithRetry(URL, 'application/json');
   if (!res || !res.ok) return new Response('upstream fetch failed', { status: 502 });
@@ -121,4 +122,4 @@ Deno.serve(async () => {
   return new Response(JSON.stringify({ ok: true, locations: entries.length, rows: rows.length }), {
     headers: { 'Content-Type': 'application/json' },
   });
-});
+}));

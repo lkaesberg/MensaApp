@@ -378,6 +378,21 @@ deno_version = 2
 # [edge_runtime.secrets]
 # secret_key = "env(SECRET_VALUE)"
 
+# These functions are started by our cron jobs only (_shared/caller.ts). That
+# check reads the token's role and relies on the gateway having verified the
+# token's signature, so verify_jwt must stay on for them.
+[functions.mensa-menu-sync]
+verify_jwt = true
+
+[functions.mensa-hours-sync]
+verify_jwt = true
+
+[functions.mensa-occupancy-sync]
+verify_jwt = true
+
+[functions.smooth-endpoint]
+verify_jwt = true
+
 [analytics]
 enabled = true
 port = 54327
