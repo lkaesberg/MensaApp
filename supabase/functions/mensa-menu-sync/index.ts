@@ -37,6 +37,7 @@ import {
   mapWithConcurrency,
   supabase,
 } from '../_shared/supabase.ts';
+import { serviceOnly } from '../_shared/caller.ts';
 import { CANTEEN_SLUGS, CANTEEN_EXTERNAL_IDS, resolveKnownCanteen } from '../_shared/canteens.ts';
 import { CODE_RE, parseEuroCents, stripAllergenParens } from '../_shared/text.ts';
 import { classifyCourse, Course, foldMenuLabel, isBuffetCounter, isNonDishEntry, parseAccompaniments, splitBuffetCounter } from '../_shared/menu.ts';
@@ -624,7 +625,7 @@ async function fetchDay(date: string): Promise<DayResult> {
   return { date, ok: true, speisen, mensaNames };
 }
 
-Deno.serve(async (req) => {
+Deno.serve(serviceOnly(async (req) => {
   log('── mensa-menu-sync ──');
   let mode: 'today' | 'week' | 'long' = 'today';
   try {
@@ -689,4 +690,4 @@ Deno.serve(async (req) => {
     }),
     { headers: { 'Content-Type': 'application/json' } },
   );
-});
+}));

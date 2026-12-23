@@ -46,6 +46,10 @@ supabase migration new <name>      # creates supabase/migrations/<timestamp>_<na
 
 Edit files under `supabase/functions/<name>/`, then run the deploy script. To scaffold a new function: `supabase functions new <name>`.
 
+A function that only our cron jobs start wraps its handler in `serviceOnly()` from `_shared/caller.ts` and gets `verify_jwt = true` in `supabase/config.toml`. The cron jobs send the service role key.
+
+Deleting a function's folder does not remove it from the project: also run `supabase functions delete <name>`.
+
 ### One-time bootstrap (already done; documented for reference)
 
 ```bash
