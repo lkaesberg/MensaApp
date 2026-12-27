@@ -7,8 +7,6 @@
     --sub: #5b6568;
     --hair: #dde4e6;
     --accent: #006876;
-    --warn-bg: #fff4d6;
-    --warn-line: #d9a400;
 }
 @media (prefers-color-scheme: dark) {
     :root {
@@ -18,8 +16,6 @@
         --sub: #a3adb0;
         --hair: #2c3336;
         --accent: #6fd3e0;
-        --warn-bg: #3a3010;
-        --warn-line: #d9a400;
     }
 }
 * { box-sizing: border-box; }
@@ -54,7 +50,6 @@ li { margin: 4px 0; }
 a { color: var(--accent); }
 .updated { color: var(--sub); font-size: 14px; }
 .box { margin: 16px 0; padding: 12px 16px; border: 1px solid var(--hair); border-radius: 12px; background: var(--paper); }
-.placeholder { padding: 10px 14px; border: 2px dashed var(--warn-line); border-radius: 10px; background: var(--warn-bg); font-weight: 600; }
 address { font-style: normal; }
 table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0; }
 th, td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--hair); }
